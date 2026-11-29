@@ -4,7 +4,7 @@ function prologueWorkspaces({cloud,esc,icon,money,ledger,announce,render,legacyD
   const s=cloud.state, statuses={draft:"Private draft",submitted:"Submitted",in_review:"In review",changes_requested:"Revisions requested",approved:"Approved",published:"Published",paused:"Paused",declined:"Declined",withdrawn:"Withdrawn"};
   const stages=["First chapters","Working draft","Complete draft","Revising"];
   const purposes=["Writing time","Editing","Research","Access and care"];
-  const blank={title:"",pen_name:"",genre:"",stage:stages[0],purpose:purposes[0],amount:"",pitch:"",spending_plan:"",sample_text:""};
+  const blank={title:"",pen_name:"",bio:"",genre:"",stage:stages[0],purpose:purposes[0],amount:"",pitch:"",spending_plan:"",sample_text:""};
   const edits=new Map(), history=new Map();
   let review={applications:[],requests:[]}, reviewing=null, receipt=null, loadMessage="", loading=false, ticket=0, sessionId=null, requestId=null;
   const newId=()=>crypto.randomUUID();
@@ -43,7 +43,7 @@ function prologueWorkspaces({cloud,esc,icon,money,ledger,announce,render,legacyD
     if(row) for(const k of Object.keys(blank)) fields[k]=row[k]??"";
     if(id==="example") {
       const d=legacyDraft();
-      fields={title:d.title,pen_name:d.author,genre:d.genre,stage:"Working draft",purpose:"Editing",amount:d.budget,pitch:d.pitch,spending_plan:d.plan,sample_text:d.chapter};
+      fields={title:d.title,pen_name:d.author,bio:"",genre:d.genre,stage:"Working draft",purpose:"Editing",amount:d.budget,pitch:d.pitch,spending_plan:d.plan,sample_text:d.chapter};
     }
     const m={id:row?.id||newId(),revision:row?.revision||0,fields,dirty:false};
     edits.set(key,m);return m;
@@ -53,7 +53,7 @@ function prologueWorkspaces({cloud,esc,icon,money,ledger,announce,render,legacyD
     return `<div class="writer-layout"><form data-work-form="application" data-id="${esc(id)}">
       <fieldset><legend>The manuscript</legend><div class="field-pair"><label class="field"><span>Working title</span><input name="title" maxlength="120" value="${esc(d.title)}"></label><label class="field"><span>Public pen name</span><input name="pen_name" maxlength="90" value="${esc(d.pen_name)}"></label></div>
       <div class="field-pair"><label class="field"><span>Genre</span><input name="genre" maxlength="80" value="${esc(d.genre)}" placeholder="e.g. Literary fiction"></label><label class="field"><span>Draft stage</span>${select("stage",stages,d.stage)}</label></div>
-      <label class="field"><span>About the book</span><textarea name="pitch" maxlength="1800" rows="3">${esc(d.pitch)}</textarea></label>
+      <label class="field"><span>Short author bio <small>Optional</small></span><textarea name="bio" maxlength="700" rows="2">${esc(d.bio)}</textarea></label><label class="field"><span>About the book</span><textarea name="pitch" maxlength="1800" rows="3">${esc(d.pitch)}</textarea></label>
       <label class="field"><span>Chapter excerpt</span><textarea name="sample_text" maxlength="25000" rows="6" placeholder="Paste the pages you would like readers to see.">${esc(d.sample_text)}</textarea></label></fieldset>
       <fieldset><legend>The request</legend><div class="field-pair"><label class="field"><span>Goal in US dollars</span><input name="amount" type="number" min="1" max="1000000" step="1" value="${esc(d.amount)}"></label><label class="field"><span>Main expense</span>${select("purpose",purposes,d.purpose)}</label></div>
       <label class="field"><span>What would donations pay for?</span><textarea name="spending_plan" maxlength="2400" rows="4">${esc(d.spending_plan)}</textarea></label><p class="fine">Rent, care, research, and editing can all go in the plan. Leave out personal addresses and bank details.</p></fieldset>
@@ -61,7 +61,7 @@ function prologueWorkspaces({cloud,esc,icon,money,ledger,announce,render,legacyD
       <div class="actions">${example?'<button class="button primary" type="submit" value="preview">Preview sample campaign</button>':'<button class="button secondary" type="submit" value="save">Save private draft</button><button class="button primary" type="submit" value="submit">Submit for review</button>'}</div>${formNote()}</form>
       <aside class="campaign-proof"><p class="overline">${example?"Sample campaign":"Private proof"}</p><div class="proof-rule"></div><p class="genre" data-proof="genre">${esc(d.genre||"Manuscript")}</p><h2 data-proof="title">${esc(d.title||"Untitled manuscript")}</h2><p class="author-line">by <span data-proof="pen_name">${esc(d.pen_name||"the writer")}</span></p><p class="proof-pitch" data-proof="pitch">${esc(d.pitch||"Your description appears here.")}</p><dl class="ledger"><div><dt>Funding goal</dt><dd data-proof="amount">${money(Number(d.amount)||0)}</dd></div><div><dt>Main expense</dt><dd data-proof="purpose">${esc(d.purpose)}</dd></div></dl><p class="fine">${example?"Practice form. No application is sent.":"Only submitted applications reach the editorial desk."}</p></aside></div>`;
   }
-  function proof(d) { return `<article class="proof-sheet"><p class="genre">${esc(d.genre)} · ${esc(d.stage)}</p><h2>${esc(d.title||"Untitled manuscript")}</h2><p class="author-line">by ${esc(d.pen_name||"the writer")}</p><p class="white-space">${esc(d.pitch)}</p><h3>Funding plan</h3><p>${money(Number(d.amount)||0)} for ${esc(d.purpose.toLowerCase())}</p><p class="white-space">${esc(d.spending_plan)}</p><h3>Public excerpt</h3><p class="white-space reading-excerpt">${esc(d.sample_text||"A chapter excerpt will appear here.")}</p></article>`; }
+  function proof(d) { return `<article class="proof-sheet"><p class="genre">${esc(d.genre)} · ${esc(d.stage)}</p><h2>${esc(d.title||"Untitled manuscript")}</h2><p class="author-line">by ${esc(d.pen_name||"the writer")}</p><p class="white-space">${esc(d.pitch)}</p>${d.bio?`<h3>About the author</h3><p>${esc(d.bio)}</p>`:""}<h3>Funding plan</h3><p>${money(Number(d.amount)||0)} for ${esc(d.purpose.toLowerCase())}</p><p class="white-space">${esc(d.spending_plan)}</p><h3>Public excerpt</h3><p class="white-space reading-excerpt">${esc(d.sample_text||"A chapter excerpt will appear here.")}</p></article>`; }
   function eventList(id) { const rows=history.get(id)||[];return `<section class="desk-section"><h2>Application history</h2>${rows.length?`<div class="record-list">${rows.map(e=>`<article><div><p class="genre">${date(e.happened_at)}</p><h3>${esc(status(e.status))}</h3>${e.note?`<p>${esc(e.note)}</p>`:""}</div></article>`).join("")}</div>`:`<p class="muted">${loading?"Loading history…":esc(loadMessage||"Status changes and editorial notes appear here.")}</p>`}</section>`; }
   function application(id="new",sub) {
     if(id!=="example"&&!s.user) return gate("apply",true);
@@ -73,7 +73,7 @@ function prologueWorkspaces({cloud,esc,icon,money,ledger,announce,render,legacyD
     const intro=id==="example"?"Edit this fictional example to see what readers would see.":editable?"Save a draft at any point. The review copy stays private until you approve publication.":"Read your proof, check its status and see the latest note from the editorial desk.";
     return layout(top(a?status(a.status):"The writer’s desk",title,intro)+(id!=="example"?errorBox():"")+(editable?fieldsForm(id,a):proof(a))+
       (a?`<section class="desk-section"><h2>Campaign controls</h2><form data-work-form="status" data-id="${a.id}"><div class="actions">
-      ${["approved","paused"].includes(a.status)?'<label class="check-field"><input type="checkbox" name="publishConsent"><span>I authorize Prologue to display the pen name, manuscript details, budget and excerpt shown above.</span></label>'+action("Publish campaign","published","primary"):""}
+      ${["approved","paused"].includes(a.status)?'<label class="check-field"><input type="checkbox" name="publishConsent"><span>I authorize Prologue to display the pen name, bio, manuscript details, budget and excerpt shown above.</span></label>'+action("Publish campaign","published","primary"):""}
       ${a.status==="published"?action("Pause public campaign","paused")+'<a class="text-link" href="#book/'+a.id+'">View public page</a>':""}
       ${["draft","submitted","in_review","changes_requested","approved","paused"].includes(a.status)?action("Withdraw application","withdrawn"):""}</div>${formNote()}</form>
       ${["approved","published","paused"].includes(a.status)?`<div class="payout-panel"><h3>Author payouts</h3><p>Stripe collects identity and bank details in its own onboarding form.</p><div class="actions"><button data-work="onboard" class="button secondary">Set up payouts</button><button data-work="payout-status" class="text-link">Check connection</button></div>${formNote()}</div>`:""}</section>
@@ -132,7 +132,7 @@ function prologueWorkspaces({cloud,esc,icon,money,ledger,announce,render,legacyD
         for(const k of Object.keys(blank))m.fields[k]=val(k);
         if(id==="example"){location.hash="#apply/example/preview";return;}
         const send=operation==="submit";
-        if(send&&(!f.has("consent")||Object.keys(blank).some(k=>!m.fields[k])))throw new Error("Complete each field and confirm the author terms before submitting.");
+        if(send&&(!f.has("consent")||Object.keys(blank).some(k=>k!=="bio"&&!m.fields[k])))throw new Error("Complete each field and confirm the author terms before submitting.");
         const row=await cloud.saveApplication(m.id,m.revision,{...m.fields,amount:m.fields.amount?Number(m.fields.amount):null},send,f.has("consent"));
         if(s.user?.id!==owner)return;
         edits.delete(id);edits.delete(row.id);announce(send?"Sent to the editorial desk.":"Private draft saved.");

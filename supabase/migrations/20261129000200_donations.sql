@@ -49,10 +49,10 @@ grant select,insert,update on public.prologue_payout_accounts,public.prologue_do
 
 -- Only the fields the writer agrees to publish appear here. Account IDs, emails and review notes stay private.
 create function public.prologue_public_campaigns() returns table (
-  id uuid,title text,pen_name text,genre text,stage text,purpose text,goal integer,pitch text,spending_plan text,
+  id uuid,title text,pen_name text,bio text,genre text,stage text,purpose text,goal integer,pitch text,spending_plan text,
   sample_text text,published_at timestamptz,raised_cents bigint,gifts bigint,checkout_mode text,fee_bps integer
 ) language sql stable security definer set search_path='' as $$
-  select a.id,a.title,a.pen_name,a.genre,a.stage,a.purpose,a.amount,a.pitch,a.spending_plan,a.sample_text,a.published_at,
+  select a.id,a.title,a.pen_name,a.bio,a.genre,a.stage,a.purpose,a.amount,a.pitch,a.spending_plan,a.sample_text,a.published_at,
     coalesce(t.cents,0)::bigint,coalesce(t.gifts,0)::bigint,
     case when p.charges_enabled and p.payouts_enabled then s.mode else 'off' end,s.fee_bps
   from public.prologue_applications a cross join public.prologue_payment_settings s

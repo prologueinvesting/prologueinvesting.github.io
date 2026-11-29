@@ -24,6 +24,7 @@ create table public.prologue_applications (
   owner_id uuid not null references auth.users(id) on delete cascade,
   title text not null check (char_length(title) <= 120),
   pen_name text not null check (char_length(pen_name) <= 90),
+  bio text not null default '' check (char_length(bio) <= 700),
   genre text not null check (char_length(genre) <= 80),
   stage text not null check (stage in ('First chapters','Working draft','Complete draft','Revising')),
   purpose text not null check (purpose in ('Writing time','Research','Editing','Access and care')),
@@ -119,12 +120,12 @@ begin
     raise exception 'Complete the manuscript, sample, budget and review permission before submitting.';
   end if;
   insert into public.prologue_applications as a
-    (id,owner_id,title,pen_name,genre,stage,purpose,amount,pitch,spending_plan,sample_text,status,consent_version,submitted_at)
+    (id,owner_id,title,pen_name,bio,genre,stage,purpose,amount,pitch,spending_plan,sample_text,status,consent_version,submitted_at)
   values (p_id,viewer,btrim(coalesce(p_fields->>'title','')),btrim(coalesce(p_fields->>'pen_name','')),
-    btrim(coalesce(p_fields->>'genre','')),coalesce(p_fields->>'stage','First chapters'),coalesce(p_fields->>'purpose','Writing time'),
+    btrim(coalesce(p_fields->>'bio','')),btrim(coalesce(p_fields->>'genre','')),coalesce(p_fields->>'stage','First chapters'),coalesce(p_fields->>'purpose','Writing time'),
     ask,btrim(coalesce(p_fields->>'pitch','')),btrim(coalesce(p_fields->>'spending_plan','')),btrim(coalesce(p_fields->>'sample_text','')),
     next_state,case when p_submit then p_consent_version end,case when p_submit then now() end)
-  on conflict (id) do update set title=excluded.title,pen_name=excluded.pen_name,genre=excluded.genre,stage=excluded.stage,
+  on conflict (id) do update set title=excluded.title,pen_name=excluded.pen_name,bio=excluded.bio,genre=excluded.genre,stage=excluded.stage,
     purpose=excluded.purpose,amount=excluded.amount,pitch=excluded.pitch,spending_plan=excluded.spending_plan,sample_text=excluded.sample_text,
     status=excluded.status,revision=a.revision+1,updated_at=now(),consent_version=coalesce(excluded.consent_version,a.consent_version),
     submitted_at=coalesce(excluded.submitted_at,a.submitted_at)

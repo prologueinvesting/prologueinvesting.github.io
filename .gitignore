@@ -3,3 +3,14 @@ supabase/.temp/
 supabase/.branches/
 .env
 .env.*
+.dev.vars
+.dev.vars.*
+.supabase/
+.secrets/
+secrets/
+*.pem
+*.p12
+*.pfx
+*.key
+*.secret
+.DS_Store
