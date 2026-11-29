@@ -1,6 +1,6 @@
 "use strict";
 
-// Fixed examples shared by the catalog, manuscript pages and publisher's desk.
+// Fictional campaigns demonstrate the reading room. They never go to payment checkout.
 const manuscripts = [
   {
     id: "salt-orchard",
@@ -18,10 +18,9 @@ const manuscripts = [
     raised: 4080,
     backers: 82,
     reads: 1240,
-    budget: [["Developmental edit", 3600], ["Line edit", 1800]],
+    budget: [["Developmental edit", 3600], ["Line edit", 1800], ["Rent during revision", 600]],
     ask: "The middle of the book covers fifteen years in one summer. Mara is hiring an editor to work on the timeline before she queries agents.",
-    bookRate: 8,
-    screenRate: 0,
+    purpose: "Editing",
     updates: [
       { date: "Nov 18", title: "A second pass at the orchard scenes", body: "The harvest now runs through the whole middle section. Moving three scenes brought the sisters back into the same room much sooner." },
       { date: "Nov 4", title: "The editorial estimate is in", body: "The budget covers a full manuscript review and a separate line edit. Both estimates are in the funding plan." }
@@ -43,10 +42,9 @@ const manuscripts = [
     raised: 2640,
     backers: 56,
     reads: 918,
-    budget: [["Structural edit", 2880], ["Copyedit", 1440]],
-    ask: "Kit wants an editor to follow the trail of letters through the book, then a copyeditor to check the dates, addresses and postal routes.",
-    bookRate: 10,
-    screenRate: 5,
+    budget: [["Rent during the writing break", 2400], ["Structural edit", 1440], ["Copyedit", 960]],
+    ask: "Kit wants to take four weeks off the night shift. Half the budget covers rent during that break. The other half pays for a structural edit and a check of the dates and postal routes.",
+    purpose: "Writing time",
     updates: [
       { date: "Nov 20", title: "Checking the last collection", body: "A retired postal worker read the sorting office scenes. Two small changes to the night route have made the timing of the final delivery possible." },
       { date: "Nov 6", title: "The full draft is ready", body: "The manuscript is with its first readers. The next pass will follow each letter from the sorting bench to its destination." }
@@ -68,10 +66,9 @@ const manuscripts = [
     raised: 6560,
     backers: 108,
     reads: 1684,
-    budget: [["Manuscript edit", 4900], ["Historical fact-check", 2300]],
+    budget: [["Manuscript edit", 4900], ["Historical fact-check", 2300], ["Archive visits", 800]],
     ask: "Iris is commissioning a manuscript edit and a historian’s read of the glasshouse records, including the plant names in use in the 1890s.",
-    bookRate: 8,
-    screenRate: 0,
+    purpose: "Research",
     updates: [
       { date: "Nov 15", title: "A correction in the plant register", body: "A nursery catalogue from 1891 settled the name of the orchid in chapter four. The manuscript and its notes now use the period spelling." },
       { date: "Oct 30", title: "Two readers for the next draft", body: "An editor will read for structure. A garden historian will check the growing calendar and the deliveries mentioned in Ada’s register." }
@@ -86,6 +83,6 @@ const exampleDraft = {
   pitch: "A ferry pilot makes one last crossing before the river freezes. The passenger she picks up has been missing for a year.",
   budget: 5000,
   plan: "A developmental edit of the full draft and a copyedit of the opening three chapters.",
-  rights: "Book royalties",
+  purpose: "Editing",
   chapter: ""
 };
