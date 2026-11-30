@@ -237,7 +237,7 @@ function createPaymentsHandler(get, fetcher = fetch) {
           "payment_method_types[0]": "card",
           client_reference_id: gift.id,
           success_url: success,
-          cancel_url: site.href + "#book/" + campaign.id,
+          cancel_url: site.href + "#work/" + campaign.id + "/funding",
           "line_items[0][quantity]": "1",
           "line_items[0][price_data][currency]": "usd",
           "line_items[0][price_data][unit_amount]": String(gift.amount_cents),

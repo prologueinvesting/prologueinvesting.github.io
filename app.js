@@ -26,7 +26,6 @@ function startPrologue() {
   const state = {
     search: "",
     genre: "",
-    featureId: "",
     authorSearch: "",
     type: [0, 1, 2].includes(local.typeSize) ? local.typeSize : 1,
   };
@@ -46,11 +45,11 @@ function startPrologue() {
     `<svg class="icon ${extra}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
   const ledger = (rows, classes = "") =>
     `<dl class="ledger ${classes}">${rows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>`;
-  const path = (b) => "#book/" + b.id,
+  const path = (b) => "#work/" + b.id,
     date = (v) =>
       new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
-  function allBooks() {
+  function allWorks() {
     return [
       ...cloud.state.campaigns.map((row) => ({
         id: row.id,
@@ -58,7 +57,10 @@ function startPrologue() {
         title: row.title,
         author: row.pen_name,
         bio: row.bio,
+        form: row.work_form || "Novel",
         genre: row.genre,
+        chapterCount: Number(row.chapter_count) || 1,
+        updated: row.last_chapter_at || row.published_at,
         stage: row.stage,
         purpose: row.purpose,
         goal: row.goal,
@@ -70,11 +72,11 @@ function startPrologue() {
         mode: row.checkout_mode,
         feeBps: row.fee_bps,
       })),
-      ...libraryBooks,
+      ...prologueFiction.map((row) => ({ ...row, chapterCount: row.chapters.length })),
+      ...readingLinks,
     ];
   }
-  const find = (id) => allBooks().find((b) => b.id === id || b.shelfKey === id);
-  const shelfId = (b) => b.shelfKey || b.id;
+  const find = (id) => allWorks().find((b) => b.id === id);
   const saved = () => (cloud.state.user ? cloud.state.saved : local.saved);
   const current = () => {
     const parts = (location.hash.slice(1) || "discover").split("/");
@@ -85,7 +87,8 @@ function startPrologue() {
     lastRoute = "",
     updateToken = 0;
   const savesPending = new Set(),
-    updateCache = new Map();
+    updateCache = new Map(),
+    readingData = new Map();
   function announce(message) {
     const notice = document.querySelector("#notice");
     notice.textContent = message;
@@ -96,34 +99,45 @@ function startPrologue() {
   const ed = prologueEditorial({ icon, ledger });
   const work = prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render });
 
-  function jacket(b) {
-    const style = b.jacket || "manuscript";
-    return `<div class="jacket jacket-${style}" aria-hidden="true">
-      ${b.art ? `<img src="./assets/art/${b.art}" width="640" height="440" alt="" loading="lazy">` : ""}
-      <span class="jacket-type"><span class="jacket-author">${esc(b.author)}</span><span class="jacket-title">${esc(b.title)}</span></span>
-    </div>`;
+  function plate(b) {
+    if (b.art)
+      return `<img class="work-art" src="./assets/art/${b.art}" width="640" height="420" alt="" loading="lazy">`;
+    return `<div class="manuscript-leaf" aria-hidden="true"><span>${esc(b.author)}</span><p>${esc((b.chapter || "").slice(0, 420))}</p></div>`;
   }
-  function plate(b, cls = "") {
-    const description = cls === "detail-art" && b.alt ? ` role="img" aria-label="${esc(b.alt)}"` : "";
-    return `<div class="book-mat mat-${b.jacket || "manuscript"} ${cls}"${description}>${jacket(b)}</div>`;
+  function startLink(b, cls = "text-link") {
+    const href = b.site ? b.firstUrl : `#read/${b.id}/1`;
+    const label = b.site
+      ? b.form === "Story"
+        ? "Read the first story"
+        : "Read chapter one"
+      : b.chapters && b.form === "Novel"
+        ? "Read chapter one"
+        : "Read the opening";
+    return `<a class="${cls}" href="${href}">${label}${b.site ? ' <span aria-hidden="true">↗</span>' : ""}</a>`;
   }
   function bookmark(b, compact = false) {
-    const key = shelfId(b),
+    const key = b.id,
       on = saved().includes(key);
-    return `<button type="button" class="${compact ? "card-save icon-button" : "button secondary"} save-button" data-action="save" data-id="${esc(key)}" aria-label="${on ? "Remove" : "Save"} ${esc(b.title)} ${on ? "from" : "to"} my shelf" aria-pressed="${on}">${icon("bookmark")}${compact ? "" : on ? "Saved to shelf" : "Save to shelf"}</button>`;
+    return `<button type="button" class="${compact ? "listing-save icon-button" : "button secondary"} save-button" data-action="save" data-id="${esc(key)}" aria-label="${on ? "Remove" : "Save"} ${esc(b.title)} ${on ? "from" : "to"} my shelf" aria-pressed="${on}">${icon("bookmark")}${compact ? "" : on ? "Saved to shelf" : "Save to shelf"}</button>`;
   }
   function progress(b) {
     const percent = Math.round((b.raised / b.goal) * 100) || 0;
     return `<div class="funding-line"><span><strong>${money(b.raised)}</strong> of ${money(b.goal)}</span><span>${percent}%</span></div><progress class="funding-bar" max="${b.goal}" value="${Math.min(b.raised, b.goal)}" aria-label="${percent}% of the funding goal"></progress>`;
   }
   function recordMeta(b) {
-    return b.year ? `${b.genre} · ${b.year}` : `${b.genre} · ${b.stage}`;
+    return [b.form, b.genre, b.stage].map(esc).join(" · ");
   }
-  function card(b) {
-    return `<article class="book-card"><div class="card-art"><a aria-label="Open ${esc(b.title)}" href="${path(b)}">${plate(b)}</a>${bookmark(b, true)}</div>
-      <div class="card-body"><p class="catalog-meta">${esc(recordMeta(b))}</p><h3><a href="${path(b)}">${esc(b.title)}</a></h3>
-      <a class="byline" href="#author/${b.authorId}">${esc(b.author)}</a></div>
-      ${b.year ? "" : `<div class="card-funding">${progress(b)}</div>`}</article>`;
+  function chapterInfo(b) {
+    const chapters = count(b.chapterCount) + (b.chapterCount === 1 ? " chapter" : " chapters");
+    return chapters + " on Prologue" + (b.updated ? " · Updated " + date(b.updated) : "");
+  }
+  function writeListing(b, compact = false) {
+    const tag = compact ? "h3" : "h2";
+    const location = b.site ? esc(b.site) : chapterInfo(b);
+    return `<article class="work-listing"><a class="work-picture" href="${path(b)}" aria-label="About ${esc(b.title)}">${plate(b)}</a>
+      <div class="work-description"><p class="catalog-meta">${recordMeta(b)}</p><${tag}><a href="${path(b)}">${esc(b.title)}</a></${tag}>
+      <a class="byline" href="#author/${b.authorId}">${esc(b.author)}</a><p class="work-pitch">${esc(b.pitch)}</p>
+      <div class="work-reading">${startLink(b)}<span>${location}</span></div></div>${bookmark(b, true)}</article>`;
   }
   function crumb(rows) {
     return `<nav class="crumb" aria-label="Breadcrumb">${rows.map(([label, href]) => (href ? `<a href="${href}">${esc(label)}</a>` : `<span aria-current="page">${esc(label)}</span>`)).join('<span class="slash" aria-hidden="true">/</span>')}</nav>`;
@@ -131,74 +145,120 @@ function startPrologue() {
   function heading(title, description = "") {
     return `<header class="page-heading"><h1>${esc(title)}</h1>${description ? `<p>${esc(description)}</p>` : ""}</header>`;
   }
-  function homeFeature() {
-    const items = allBooks().slice(0, 6);
-    const b = items.find((item) => item.id === state.featureId) || items[0];
-    const label = b.year ? "From the library" : "Manuscript in progress";
-    return `<div class="feature-spread">
-      <a class="feature-plate" href="${path(b)}" aria-label="Open ${esc(b.title)}">${plate(b)}</a>
-      <div class="feature-copy"><p class="section-caption">${label}</p><h3><a href="${path(b)}">${esc(b.title)}</a></h3>
-        <a class="feature-author" href="#author/${b.authorId}">${esc(b.author)}</a>
-        <p class="feature-pitch">${esc(b.pitch)}</p>
-        ${b.year ? `<dl class="edition-line"><div><dt>First book edition</dt><dd>${b.year}</dd></div><div><dt>Genre</dt><dd>${esc(b.genre)}</dd></div></dl>` : `<div class="feature-funding">${progress(b)}</div>`}
-        <a class="button dark-button" href="#read/${b.id}/1">Read an excerpt</a></div></div>
-      ${items.length > 1 ? `<div class="feature-selector" role="group" aria-label="Choose a book for the reading table">${items.map((item) => `<button type="button" data-action="feature" data-id="${item.id}" aria-pressed="${item.id === b.id}">${esc(item.title)}</button>`).join("")}</div>` : ""}`;
+  function homeWorks() {
+    return `<div class="home-work-grid">${allWorks()
+      .slice(0, 3)
+      .map((b) => writeListing(b, true))
+      .join("")}</div>`;
+  }
+  const formats = [
+    ["", "All works"],
+    ["novels", "Novels"],
+    ["stories", "Stories"],
+  ];
+  function selectedFormat() {
+    const slug = current()[1];
+    return slug === "novels" ? "Novel" : slug === "stories" ? "Story" : "";
   }
   function fillCatalog() {
-    const box = document.querySelector("#catalog-grid");
+    const box = document.querySelector("#catalog-results");
     if (!box) return;
-    const query = state.search.trim().toLocaleLowerCase();
-    const list = allBooks().filter(
+    const query = state.search.trim().toLocaleLowerCase(),
+      form = selectedFormat();
+    const list = allWorks().filter(
       (b) =>
+        (!form || b.form === form) &&
         (!state.genre || b.genre === state.genre) &&
-        [b.title, b.author].some((value) => value.toLocaleLowerCase().includes(query)),
+        [b.title, b.author].some((v) => v.toLocaleLowerCase().includes(query)),
     );
-    const groups = [
-      ["Manuscripts in progress", list.filter((b) => !b.year)],
-      ["From the library", list.filter((b) => b.year)],
-    ];
     box.innerHTML =
-      groups
-        .filter(([, books]) => books.length)
-        .map(
-          ([label, books]) =>
-            `<section class="catalog-group"><h2>${label}</h2><div class="catalog-grid">${books.map(card).join("")}</div></section>`,
-        )
-        .join("") ||
-      '<div class="no-results"><h2>No titles found</h2><p>Try another title, author or genre.</p><button class="text-link" data-action="clear-filters">Clear filters</button></div>';
+      list.map((b) => writeListing(b)).join("") ||
+      '<div class="no-results"><h2>No matching works</h2><p>Try another title, writer, form or genre.</p><button type="button" class="text-link" data-action="clear-filters">Clear filters</button></div>';
     document.querySelector("#catalog-count").textContent =
-      `${list.length} ${list.length === 1 ? "title" : "titles"}`;
+      `${list.length} ${list.length === 1 ? "work" : "works"}`;
   }
   function catalogPage() {
-    const genres = [...new Set(allBooks().map((b) => b.genre))].sort();
-    return `<div class="wrap inner-page">${heading("The collection", "Read manuscripts from independent writers and selections from the Prologue library.")}
-      <form class="catalog-filters" role="search" id="catalog-form"><label class="filter-field"><span>Title or author</span><input id="catalog-search" type="search" value="${esc(state.search)}" placeholder="Search the collection" autocomplete="off"></label>
-      <label class="filter-field"><span>Genre</span><span class="plain-select"><select id="genre-filter"><option value="">All genres</option>${genres.map((g) => `<option ${g === state.genre ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>${icon("down", "chevron")}</span></label></form>
-      <p class="results-heading" id="catalog-count" role="status"></p><div class="catalog-sections" id="catalog-grid"></div>
-      ${cloud.state.catalogStatus === "unopened" ? '<p class="connection-note">Author campaigns have not opened yet. <a class="text-link" href="#writers">Read the submission guidelines</a>.</p>' : cloud.state.catalogStatus === "unavailable" ? '<p class="connection-note">Author campaigns are temporarily unavailable. <button class="text-link" data-action="refresh-catalog">Try again</button></p>' : ""}</div>`;
+    const genreOptions = [...new Set(allWorks().map((b) => b.genre))].sort();
+    const slug = selectedFormat() ? current()[1] : "";
+    return `<div class="wrap inner-page browse-page">${heading("Novels and stories")}
+      <nav class="browse-tabs" aria-label="Browse by form">${formats.map(([id, label]) => `<a href="#browse${id ? "/" + id : ""}" ${slug === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
+      <form class="catalog-filters" id="catalog-form" role="search"><label class="filter-field"><span>Title or author</span><input id="catalog-search" type="search" value="${esc(state.search)}" placeholder="Search novels and stories" autocomplete="off"></label>
+      <label class="filter-field"><span>Genre</span><span class="plain-select"><select id="genre-filter"><option value="">All genres</option>${genreOptions.map((g) => `<option ${state.genre === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>${icon("down", "chevron")}</span></label></form>
+      <p class="results-heading" id="catalog-count" role="status"></p><div class="work-list" id="catalog-results"></div>
+      ${cloud.state.catalogStatus === "unavailable" ? '<p class="connection-note">Work hosted on Prologue is temporarily unavailable. <button class="text-link" data-action="refresh-catalog">Try again</button></p>' : ""}</div>`;
   }
-  function sourceFor(b) {
-    if (b.year) return readingSamples[b.shelfKey];
-    return {
-      title: b.title,
-      author: b.author,
-      parts: [{ heading: "Manuscript excerpt", paragraphs: b.chapter.split(/\n\s*\n/).filter(Boolean) }],
-    };
+
+  function indexKey(b) {
+    return b.id + "/list/" + b.chapterCount;
   }
-  function reader(b, pos) {
-    const src = sourceFor(b),
-      idx = Math.min(src.parts.length, Math.max(1, Math.trunc(Number(pos)) || 1)),
-      part = src.parts[idx - 1];
-    const next =
-      idx < src.parts.length
-        ? `<a class="button secondary" href="#read/${b.id}/${idx + 1}">Next excerpt</a>`
-        : b.year
-          ? `<a class="button secondary" href="${src.url}">Read the complete edition</a>`
-          : `<a class="button primary" href="${path(b)}/funding">Read the funding plan</a>`;
-    return `<div class="wrap inner-page reader-page">${crumb([["Collection", "#manuscripts"], [b.title, path(b)], ["Reader"]])}
-      <div class="reader-tools"><label class="select-control"><span class="sr-only">Choose excerpt</span><select id="chapter-choice" data-id="${b.id}">${src.parts.map((p, i) => `<option value="${i + 1}" ${idx === i + 1 ? "selected" : ""}>${esc(p.heading)}</option>`).join("")}</select>${icon("down", "chevron")}</label><div class="type-controls" role="group" aria-label="Text size"><button data-action="type" data-step="-1" aria-label="Decrease text size" ${state.type === 0 ? "disabled" : ""}>A−</button><button data-action="type" data-step="1" aria-label="Increase text size" ${state.type === 2 ? "disabled" : ""}>A+</button></div></div>
-      <article class="reading-copy" data-size="${state.type}"><header><p class="catalog-meta">${esc(src.title)}</p><h1>${esc(part.heading)}</h1><a class="byline" href="#author/${b.authorId}">${esc(src.author)}</a></header><div class="reading-text">${part.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
-      ${b.year ? `<p class="source-credit">Text from the public-domain <a class="text-link" href="${src.url}">Standard Ebooks edition</a>.</p>` : ""}<nav class="reader-bottom"><a class="text-link" href="${path(b)}">Back to the book</a>${next}</nav></article></div>`;
+  function chapterList(b) {
+    return (
+      b.chapters || [{ id: "1", title: "Opening pages" }, ...(readingData.get(indexKey(b))?.value || [])]
+    );
+  }
+  function fetchReading(key, request, retry) {
+    const existing = readingData.get(key);
+    if (existing && !(retry && existing.error)) return existing.promise;
+    const item = {};
+    readingData.set(key, item);
+    item.promise = request().then(
+      (value) => {
+        item.value = value;
+      },
+      (e) => {
+        item.error = cloud.errorText(e);
+      },
+    );
+    return item.promise;
+  }
+  async function loadChapters(b, key, retry = false) {
+    if (!b || b.site || b.chapters || b.chapterCount <= 1) return;
+    const pending = [fetchReading(indexKey(b), () => cloud.chapters(b.id), retry)];
+    if (uuid.test(key)) pending.push(fetchReading(b.id + "/" + key, () => cloud.chapter(b.id, key), retry));
+    await Promise.all(pending);
+    const [page, id] = current();
+    if ((page === "read" || page === "work") && id === b.id) render(false);
+  }
+  function readingStatus(message) {
+    return message
+      ? `<p role="status">${esc(message)} <button class="text-link" data-action="reload-chapters">Try again</button></p>`
+      : '<p role="status">Loading chapters…</p>';
+  }
+  function chaptersPanel(b) {
+    const rows = chapterList(b),
+      result = readingData.get(indexKey(b));
+    return `<h2>Chapters</h2><div class="chapter-list">${rows.map((c, i) => `<a href="#read/${b.id}/${c.id}"><span class="chapter-number">${i + 1}</span><span>${esc(c.title)}</span>${c.created_at ? `<span class="chapter-meta">${date(c.created_at)}</span>` : ""}</a>`).join("")}</div>
+      ${!b.chapters && b.chapterCount > 1 && !result?.value ? readingStatus(result?.error) : ""}`;
+  }
+  function reader(b, key = "1") {
+    if (b.site) return linkedWork(b);
+    const rows = chapterList(b),
+      pos = rows.findIndex((c) => c.id === key),
+      entry = rows[pos],
+      meta = readingData.get(indexKey(b));
+    const data = readingData.get(b.id + "/" + key);
+    const body = b.chapters ? entry?.body : key === "1" ? b.chapter : data?.value?.body;
+    const chrome = crumb([["Browse", "#browse"], [b.title, path(b)], ["Reader"]]);
+    if (!entry || !body) {
+      const failure = meta?.error || data?.error;
+      const loading =
+        !b.chapters && b.chapterCount > 1 && (!meta?.value || (entry && data?.value === undefined));
+      const message = failure || loading ? readingStatus(failure) : "<p>This chapter is unavailable.</p>";
+      return `<div class="wrap inner-page reader-page">${chrome}<h1>${esc(b.title)}</h1>${message}<a class="text-link" href="${path(b)}">Back to chapters</a></div>`;
+    }
+    const next = rows[pos + 1],
+      prev = rows[pos - 1];
+    return `<div class="wrap inner-page reader-page">${chrome}
+      <div class="reader-tools"><label class="select-control"><span class="sr-only">Choose a chapter</span><select id="chapter-choice" data-id="${b.id}">${rows.map((c, i) => `<option value="${c.id}" ${c.id === key ? "selected" : ""}>${i + 1}. ${esc(c.title)}</option>`).join("")}</select>${icon("down", "chevron")}</label><div class="type-controls" role="group" aria-label="Text size"><button data-action="type" data-step="-1" aria-label="Decrease text size" ${state.type === 0 ? "disabled" : ""}>A−</button><button data-action="type" data-step="1" aria-label="Increase text size" ${state.type === 2 ? "disabled" : ""}>A+</button></div></div>
+      <article class="reading-copy" data-size="${state.type}"><header><p class="catalog-meta">${esc(b.title)} · Chapter ${pos + 1}</p><h1>${esc(entry.title)}</h1><a class="byline" href="#author/${b.authorId}">${esc(b.author)}</a></header>
+      <div class="reading-text">${body
+        .split(/\n\s*\n/)
+        .filter(Boolean)
+        .map((paragraph) => `<p>${esc(paragraph)}</p>`)
+        .join("")}</div>
+      ${!b.chapters && b.chapterCount > 1 && !meta?.value ? readingStatus(meta?.error) : ""}
+      <nav class="reader-bottom" aria-label="Chapter navigation"><a class="text-link" href="${prev ? `#read/${b.id}/${prev.id}` : path(b)}">${prev ? "Previous chapter" : "All chapters"}</a>
+      ${next ? `<a class="button secondary" href="#read/${b.id}/${next.id}">Next chapter</a>` : b.chapters ? '<a class="button secondary" href="#browse">Browse novels and stories</a>' : b.chapterCount === 1 || meta?.value ? `<a class="button primary" href="${path(b)}/funding">Read the funding plan</a>` : ""}</nav></article></div>`;
   }
   function updatesContent(b) {
     const rows = updateCache.get(b.id);
@@ -210,7 +270,7 @@ function startPrologue() {
       : "<p>The writer has not posted an update yet.</p>";
   }
   async function loadUpdates(b) {
-    if (!b || b.year) return;
+    if (!b || b.site) return;
     const tick = ++updateToken;
     try {
       updateCache.set(b.id, await cloud.updates(b.id));
@@ -228,78 +288,84 @@ function startPrologue() {
   }
   function giftPanel(b) {
     const active = ["live", "test"].includes(b.mode);
-    return `<aside class="funding-box"><h2>Support this manuscript</h2>${progress(b)}<p class="funding-count">${count(b.gifts)} ${b.gifts === 1 ? "gift" : "gifts"} received</p>
+    return `<aside class="funding-box"><h2>Support the writer</h2>${progress(b)}<p class="funding-count">${count(b.gifts)} ${b.gifts === 1 ? "gift" : "gifts"} received</p>
       ${active ? `<button class="button primary full" type="button" data-action="donate" data-id="${b.id}">${b.mode === "test" ? "Open test checkout" : "Give to " + esc(b.author)}</button>` : "<p>Donations are currently closed.</p>"}
       <p class="fine">${b.mode === "test" ? "Stripe is in test mode. No money is collected. " : ""}<a class="text-link" href="./legal.html#giving">Giving disclosures</a></p></aside>`;
   }
-  function book(b, tab = "overview") {
-    const source = sourceFor(b);
+  function workIntro(b) {
+    return `${crumb([["Browse", "#browse"], [b.title]])}<section class="book-intro"><div class="detail-illustration">${plate(b)}</div><div><p class="catalog-meta">${recordMeta(b)}</p><h1>${esc(b.title)}</h1><a class="author-line" href="#author/${b.authorId}">${esc(b.author)}</a><p class="book-deck">${esc(b.pitch)}</p><div class="actions">${startLink(b, "button primary")}${bookmark(b)}</div>
+    <p class="reading-host">${b.site ? "Read on " + esc(b.site) : chapterInfo(b)}</p></div></section>`;
+  }
+  function linkedWork(b) {
+    const story = b.form === "Story",
+      index = story ? "All stories" : "All chapters";
+    return `<div class="wrap inner-page book-page">${workIntro(b)}<div class="detail-columns"><div class="linked-chapters"><h2>${story ? "Stories" : "Chapters"}</h2>
+      <div class="chapter-list"><a href="${b.firstUrl}"><span>${esc(b.firstTitle)}</span><span class="chapter-meta">${b.firstLabel} ↗</span></a><a href="${b.indexUrl}">${index}<span class="chapter-meta">Writer’s index ↗</span></a></div></div>
+      <aside class="paper-panel"><h2>Where to read</h2><p>${esc(b.author)} publishes this work on ${esc(b.site)}.</p><a class="text-link" href="${b.authorUrl}">Visit the writer’s site ↗</a></aside></div></div>`;
+  }
+  function book(b, tab = "chapters") {
+    if (b.site) return linkedWork(b);
+    if (b.chapters) {
+      const other = prologueFiction.filter((w) => w.id !== b.id);
+      return `<div class="wrap inner-page book-page">${workIntro(b)}<div class="detail-columns"><section>${chaptersPanel(b)}</section><aside class="paper-panel"><h2>More by Prologue</h2>${other.map((w) => `<p><a class="text-link" href="${path(w)}">${esc(w.title)}</a></p>`).join("")}</aside></div></div>`;
+    }
     const tabs = [
-      ["overview", "Overview"],
-      ["chapters", "Excerpts"],
-      ...(b.year
-        ? []
-        : [
-            ["funding", "Funding plan"],
-            ["updates", "Writer updates"],
-          ]),
+      ["chapters", "Chapters"],
+      ["funding", "Funding plan"],
+      ["updates", "Writer updates"],
     ];
-    if (!tabs.some(([key]) => key === tab)) tab = "overview";
-    let panel;
-    if (tab === "chapters")
-      panel = `<h2>Read the pages</h2><div class="chapter-list">${source.parts.map((p, i) => `<a href="#read/${b.id}/${i + 1}">${icon("book")}<span>${esc(p.heading)}</span><span class="chapter-meta">Excerpt ${i + 1}</span></a>`).join("")}</div>`;
-    else if (tab === "funding") panel = fundingText(b);
-    else if (tab === "updates") panel = `<h2>Writer updates</h2>${updatesContent(b)}`;
-    else
-      panel = `<h2>About the ${b.year ? "book" : "manuscript"}</h2><p class="white-space">${esc(b.synopsis || b.pitch)}</p><h3>About the author</h3><p>${esc(b.bio || `${b.author} is working on ${b.title}.`)}</p><a class="text-link" href="#author/${b.authorId}">Author profile</a>`;
-    const aside = b.year
-      ? `<aside class="paper-panel"><h2>Edition details</h2>${ledger([
-          ["First book edition", String(b.year)],
-          ["Genre", b.genre],
-          ["Reading text", "Standard Ebooks"],
-        ])}<a class="text-link" href="${source.url}">Read the full book</a><a class="text-link edition-source" href="${b.editionSource}">${b.editionSourceLabel}</a></aside>`
-      : giftPanel(b);
-    return `<div class="wrap inner-page book-page">${crumb([["Collection", "#manuscripts"], [b.title]])}<section class="book-intro">${plate(b, "detail-art")}<div><p class="catalog-meta">${esc(recordMeta(b))}</p><h1>${esc(b.title)}</h1><a class="author-line" href="#author/${b.authorId}">${esc(b.author)}</a><p class="book-deck">${esc(b.pitch)}</p><div class="actions"><a class="button primary" href="#read/${b.id}/1">Read an excerpt</a>${bookmark(b)}</div></div></section>
-      <div class="detail-columns"><div><nav class="detail-nav" aria-label="Book sections">${tabs.map(([id, label]) => `<a href="${path(b) + (id === "overview" ? "" : "/" + id)}" ${tab === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav><div class="prose detail-panel">${panel}</div></div>${aside}</div></div>`;
+    if (!tabs.some(([id]) => id === tab)) tab = "chapters";
+    const panel =
+      tab === "funding"
+        ? fundingText(b)
+        : tab === "updates"
+          ? `<h2>Writer updates</h2>${updatesContent(b)}`
+          : chaptersPanel(b);
+    return `<div class="wrap inner-page book-page">${workIntro(b)}<div class="detail-columns"><div><nav class="detail-nav" aria-label="Work sections">${tabs.map(([id, label]) => `<a href="${path(b)}${id === "chapters" ? "" : "/" + id}" ${id === tab ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav><div class="prose detail-panel">${panel}</div></div>${giftPanel(b)}</div></div>`;
   }
   function authors() {
-    return `<div class="wrap inner-page">${heading("Authors", "Find a writer and read their work.")}<label class="field author-search"><span>Search authors</span><input id="author-search" type="search" value="${esc(state.authorSearch)}" placeholder="Name or title"></label><div id="author-results" class="directory"></div></div>`;
+    return `<div class="wrap inner-page">${heading("Authors", "Find the writer behind a novel or story.")}<label class="field author-search"><span>Search authors</span><input id="author-search" type="search" value="${esc(state.authorSearch)}" placeholder="Name or title"></label><div id="author-results" class="directory"></div></div>`;
   }
   function fillAuthors() {
     const container = document.querySelector("#author-results");
     if (!container) return;
-    const term = state.authorSearch.trim().toLocaleLowerCase(),
-      matches = allBooks().filter((b) => (b.author + " " + b.title).toLocaleLowerCase().includes(term));
-    const unique = new Map();
-    for (const b of matches) if (!unique.has(b.authorId)) unique.set(b.authorId, b);
+    const query = state.authorSearch.trim().toLocaleLowerCase();
+    const entries = new Map();
+    for (const b of allWorks()) {
+      if (
+        [b.author, b.title].some((s) => s.toLocaleLowerCase().includes(query)) &&
+        !entries.has(b.authorId)
+      )
+        entries.set(b.authorId, b);
+    }
     container.innerHTML =
-      [...unique.values()]
+      [...entries.values()]
         .sort((a, b) => a.author.localeCompare(b.author))
         .map(
           (b) =>
-            `<article><a class="author-cover" href="#author/${b.authorId}" aria-label="${esc(b.author)}">${plate(b)}</a><div><p class="catalog-meta">${esc(b.genre)}</p><h2><a href="#author/${b.authorId}">${esc(b.author)}</a></h2><p>${esc(b.bio || b.pitch)}</p></div><a class="text-link" href="#author/${b.authorId}">View profile</a></article>`,
+            `<article><a class="author-cover" href="#author/${b.authorId}" aria-label="Works by ${esc(b.author)}">${plate(b)}</a><div><p class="catalog-meta">${esc(b.genre)}</p><h2><a href="#author/${b.authorId}">${esc(b.author)}</a></h2><p>${b.bio ? esc(b.bio) : `Writes <a class="text-link" href="${path(b)}">${esc(b.title)}</a>.`}</p></div><a class="text-link" href="#author/${b.authorId}">View works</a></article>`,
         )
         .join("") || "<p>No authors match that search.</p>";
   }
   function author(b) {
-    const books = allBooks().filter((item) => item.authorId === b.authorId);
-    return `<div class="wrap inner-page">${crumb([["Authors", "#authors"], [b.author]])}<header class="author-heading"><h1>${esc(b.author)}</h1><div><p>${esc(b.bio || `Author of ${b.title}.`)}</p>${b.authorSource ? `<a class="text-link" href="${b.authorSource}">${esc(b.authorSourceLabel)}</a>` : ""}</div></header><section><div class="section-heading"><h2>In the collection</h2></div><div class="catalog-grid">${books.map(card).join("")}</div></section></div>`;
+    const works = allWorks().filter((item) => item.authorId === b.authorId);
+    return `<div class="wrap inner-page">${crumb([["Authors", "#authors"], [b.author]])}<header class="author-heading"><h1>${esc(b.author)}</h1><div>${b.bio ? `<p>${esc(b.bio)}</p>` : ""}${b.authorUrl ? `<a class="text-link" href="${b.authorUrl}">Writer’s website ↗</a>` : ""}</div></header><section><div class="section-heading"><h2>Novels and stories</h2></div><div class="work-list">${works.map((w) => writeListing(w, true)).join("")}</div></section></div>`;
   }
   function shelf() {
     const keys = saved();
-    return `<div class="wrap inner-page">${heading("My shelf", cloud.state.user ? "Your saved books and manuscripts." : "Books you save here stay in this browser. Sign in to keep a shelf across devices.")}
+    return `<div class="wrap inner-page">${heading("My shelf", cloud.state.user ? "Your saved novels and stories." : "Works you save here stay in this browser. Sign in to keep a shelf across devices.")}
       ${!cloud.state.user ? '<a class="text-link" href="#account/sign-in/shelf">Sign in to your shelf</a>' : ""}${cloud.state.error ? `<p class="service-note">${esc(cloud.state.error)}</p>` : ""}
-      <section class="desk-section"><h2>Saved books</h2>${
+      <section class="desk-section"><h2>Saved works</h2>${
         keys.length
-          ? `<div class="catalog-grid">${keys
+          ? `<div class="work-list">${keys
               .map((id) => {
                 const b = find(id);
                 return b
-                  ? card(b)
-                  : `<article><p>This manuscript is unavailable.</p><button class="text-link" data-action="save" data-id="${esc(id)}">Remove bookmark</button></article>`;
+                  ? writeListing(b, true)
+                  : `<article class="unavailable-work"><p>This work is no longer available.</p><button class="text-link" data-action="save" data-id="${esc(id)}">Remove bookmark</button></article>`;
               })
               .join("")}</div>`
-          : '<p>Select the bookmark on a book to save it to this shelf.</p><a class="text-link" href="#manuscripts">Browse the collection</a>'
+          : '<p>Choose the bookmark beside a novel or story to save it here.</p><a class="text-link" href="#browse">Browse novels and stories</a>'
       }</section>
       ${cloud.state.user ? '<section class="desk-section"><h2>My gifts</h2><a class="text-link" href="#account">Open donation history</a></section>' : ""}</div>`;
   }
@@ -309,33 +375,37 @@ function startPrologue() {
     const active = document.activeElement;
     const activeFilter =
       !navigate && ["catalog-search", "genre-filter", "author-search"].includes(active?.id) ? active : null;
-    const b = p === "author" ? allBooks().find((book) => book.authorId === id) || find(id) : find(id);
+    const b = p === "author" ? allWorks().find((book) => book.authorId === id) || find(id) : find(id);
     const before = lastRoute.split("/"),
       route = parts.join("/");
     if (navigate && dialog.open) dialog.close();
     let title = "";
     if (p === "discover") {
       main.innerHTML = homeHtml;
-      document.querySelector("#featured-work").innerHTML = homeFeature();
+      document.querySelector("#home-works").innerHTML = homeWorks();
       document.querySelector("#home-questions").innerHTML = ed.questions(3);
       document.querySelector("#home-notes").innerHTML = ed.homeNotes();
       title = "Read and support independent writers";
-    } else if (p === "manuscripts") {
+    } else if (p === "browse") {
       main.innerHTML = catalogPage();
       fillCatalog();
-      title = "Collection";
-    } else if (["book", "read", "author"].includes(p) && b) {
-      main.innerHTML = p === "book" ? book(b, tab) : p === "read" ? reader(b, tab) : author(b);
+      title = "Novels and stories";
+    } else if (["work", "read", "author"].includes(p) && b) {
+      main.innerHTML = p === "work" ? book(b, tab) : p === "read" ? reader(b, tab) : author(b);
       title = p === "author" ? b.author : b.title;
+      if (p === "read" && !b.site) {
+        const chapter = chapterList(b).find((row) => row.id === (tab || "1"));
+        if (chapter) title = chapter.title + " | " + b.title;
+      }
     } else if (
-      ["book", "read", "author"].includes(p) &&
+      ["work", "read", "author"].includes(p) &&
       !b &&
       uuid.test(id) &&
       cloud.state.catalogStatus === "loading" &&
       cloud.state.available
     ) {
-      main.innerHTML = `<div class="wrap inner-page">${heading("Opening campaign", "Loading the published manuscript.")}</div>`;
-      title = "Opening campaign";
+      main.innerHTML = `<div class="wrap inner-page">${heading("Loading the work")}</div>`;
+      title = "Loading the work";
     } else if (p === "authors" || p === "industry") {
       main.innerHTML = authors();
       fillAuthors();
@@ -368,14 +438,14 @@ function startPrologue() {
       main.innerHTML = work.receiptPage(id);
       title = "Donation receipt";
     } else {
-      main.innerHTML = `<div class="wrap inner-page">${heading("Page unavailable", "This page may have moved, or the author may have paused their campaign.")}<a class="button primary" href="#manuscripts">Browse the collection</a></div>`;
+      main.innerHTML = `<div class="wrap inner-page">${heading("Page unavailable", "This work may have moved or its author may have paused publication.")}<a class="button primary" href="#browse">Browse novels and stories</a></div>`;
       title = "Page unavailable";
     }
     document.title = title + " | Prologue";
     const activeNav =
       {
-        book: "manuscripts",
-        read: "manuscripts",
+        work: "browse",
+        read: "browse",
         author: "authors",
         apply: "writers",
         industry: "authors",
@@ -391,7 +461,7 @@ function startPrologue() {
     });
     if (navigate) {
       closeMenu();
-      if (p === "book" && before[0] === p && before[1] === id)
+      if (p === "work" && before[0] === p && before[1] === id)
         main.querySelector(".detail-nav [aria-current]")?.focus({ preventScroll: true });
       else {
         window.scrollTo(0, 0);
@@ -406,16 +476,28 @@ function startPrologue() {
     }
     lastRoute = route;
   }
+  function loadRouteContent(parts) {
+    const [page, id, tab] = parts,
+      b = find(id);
+    if (!b || b.site || b.chapters) return;
+    if (page === "work" && tab === "updates") void loadUpdates(b);
+    else if (page === "read" || (page === "work" && (!tab || ["overview", "chapters"].includes(tab))))
+      void loadChapters(b, page === "read" ? tab : null);
+  }
   function navigate(initial = false) {
     let parts = current();
+    const aliases = { manuscripts: "browse", book: "work" };
+    if (Object.hasOwn(aliases, parts[0])) {
+      parts[0] = aliases[parts[0]];
+      history.replaceState(null, "", "#" + parts.join("/"));
+    }
     if (parts[0] === "apply" && parts[1] && parts[1] !== "new" && !uuid.test(parts[1])) {
       history.replaceState(null, "", "#apply");
       parts = current();
     }
     void work.enter(parts);
     render(!initial);
-    const b = find(parts[1]);
-    if (parts[0] === "book" && parts[2] === "updates" && b && !b.year) void loadUpdates(b);
+    loadRouteContent(parts);
   }
   function closeMenu() {
     const t = document.querySelector(".menu-button");
@@ -449,7 +531,7 @@ function startPrologue() {
     }
   }
   function openDonation(b) {
-    if (!b || b.year || !["test", "live"].includes(b.mode)) return;
+    if (!b || b.site || !["test", "live"].includes(b.mode)) return;
     currentGift = { b, attempt: null, attemptAmount: null };
     const test = b.mode === "test";
     dialog.innerHTML = `<form id="donation-form"><div class="dialog-top"><p>${test ? "Stripe test checkout" : "One-time gift"}</p><button type="button" class="icon-button" data-action="close-dialog" aria-label="Close donation form">${icon("close")}</button></div>
@@ -540,18 +622,17 @@ function startPrologue() {
       a.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
       a.innerHTML = icon(open ? "close" : "menu");
     }
-    if (k === "feature") {
-      state.featureId = a.dataset.id;
-      const surface = document.querySelector("#featured-work");
-      surface.innerHTML = homeFeature();
-      surface.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
-    }
     if (k === "save") void toggleSave(a.dataset.id, a);
     if (k === "clear-filters") {
       Object.assign(state, { search: "", genre: "" });
-      render(false);
+      if (selectedFormat()) location.hash = "#browse";
+      else render(false);
     }
     if (k === "refresh-catalog") void cloud.catalog().then(() => render(false));
+    if (k === "reload-chapters") {
+      const [page, id, key] = current();
+      void loadChapters(find(id), page === "read" ? key : null, true);
+    }
     if (k === "reload-updates") void loadUpdates(find(current()[1]));
     if (k === "donate") openDonation(find(a.dataset.id));
     if (k === "close-dialog") dialog.close();
@@ -618,12 +699,10 @@ function startPrologue() {
   void cloud.start((reason) => {
     const p = current()[0];
     if (reason === "catalog") {
-      if (p === "discover") document.querySelector("#featured-work").innerHTML = homeFeature();
-      else if (!dialog.open && ["book", "read", "author", "shelf", "manuscripts", "authors"].includes(p))
+      if (p === "discover") document.querySelector("#home-works").innerHTML = homeWorks();
+      else if (!dialog.open && ["work", "read", "author", "shelf", "browse", "authors"].includes(p))
         render(false);
-      const [, id, tab] = current(),
-        b = find(id);
-      if (p === "book" && tab === "updates" && b && !b.year && !updateCache.has(id)) void loadUpdates(b);
+      loadRouteContent(current());
       return;
     }
     if (reason === "identity") {
@@ -635,7 +714,7 @@ function startPrologue() {
     });
     if (
       ["account", "apply", "review", "support", "shelf", "receipt"].includes(p) ||
-      (reason === "identity" && ["book", "author", "manuscripts"].includes(p))
+      (reason === "identity" && ["work", "author", "browse"].includes(p))
     ) {
       void work.enter(current());
       render(false);

@@ -136,7 +136,7 @@ function prologueEditorial({ icon, ledger }) {
   function how() {
     return `<div class="wrap inner-page"><header class="page-heading"><h1>Giving to a writer</h1><p>Read the pages, meet the writer and decide whether to help with the next part of the work.</p></header>
       <div class="info-columns"><div class="process-list">
-        <article><h2>Start with the manuscript</h2><p>Each author campaign includes a public excerpt, a short introduction and the stage of the draft. Chapters are free to read. Bookmark a title to return to later.</p></article>
+        <article><h2>Start with the manuscript</h2><p>Each work published on Prologue has a chapter list, a description and the stage of the draft. Read the opening for free and save the work to your shelf. Some writers publish on their own sites. Their reading links take you there.</p></article>
         <article><h2>Look at the funding plan</h2><p>The writer sets a goal and names the expenses behind it. That might mean a structural edit, several train journeys to an archive, or rent during a month of revision.</p></article>
         <article><h2>Make a gift</h2><p>On an open campaign, choose an amount and review the fee. Stripe handles checkout and credits the gift to the writer’s connected account. Keep the receipt for your records.</p></article>
       </div><aside class="fee-panel"><h2>On a $50 gift</h2>${ledger(
@@ -150,12 +150,12 @@ function prologueEditorial({ icon, ledger }) {
       <section class="info-faq questions-grid"><h2>Reader questions</h2>${questions()}</section></div>`;
   }
   function writers() {
-    return `<div class="writers-page"><div class="writer-opening"><div class="wrap writer-lead"><div><h1>For writers</h1><p>Share a chapter from a book in progress. Ask readers for help with the work ahead, whether it’s paying an editor or covering rent while you revise.</p><a class="button primary" href="#apply">Start an application</a></div><img src="./assets/art/evening-library.webp" alt="An open manuscript on a wooden desk under a reading lamp." width="840" height="560"></div></div>
+    return `<div class="writers-page"><div class="writer-opening"><div class="wrap writer-lead"><div><h1>For writers</h1><p>Share the opening of a novel or short story you’re writing. Ask readers for help with the work ahead, whether it’s paying an editor or covering rent while you revise.</p><a class="button primary" href="#apply">Start an application</a></div><img src="./assets/art/evening-library.webp" alt="An open manuscript on a wooden desk under a reading lamp." width="840" height="560"></div></div>
       <div class="wrap inner-page"><section class="guidelines"><h2>Submission guidelines</h2><div class="process-list">
-        <article><h3>Send your pages</h3><p>Include a title, a pen name, a description of the book and an excerpt of up to 25,000 characters. Submit human-written work that you own or have permission to share.</p></article>
+        <article><h3>Send your pages</h3><p>Include a title, a pen name, a description of the work and opening pages of up to 25,000 characters. Submit human-written work that you own or have permission to share.</p></article>
         <article><h3>Tell us what you need</h3><p>Set a goal in US dollars. Describe the work you plan to finish and how the money would help. Personal addresses and bank information belong outside the manuscript.</p></article>
         <article><h3>Review the proof</h3><p>Save a private draft, then submit it to the editorial desk. After approval, you can connect a US payout account and choose when your page becomes public. Authors must be at least 18.</p></article>
-      </div></section><section class="writer-rights"><h2>You keep the copyright.</h2><div><p>Choose the excerpt readers see. You can post updates or pause your campaign as the manuscript changes.</p><a class="text-link" href="./legal.html#authors">Read the author terms</a></div></section></div></div>`;
+      </div></section><section class="writer-rights"><h2>You keep the copyright.</h2><div><p>Choose your opening pages. Publish the next chapter, send readers a note or pause your campaign as the draft changes.</p><a class="text-link" href="./legal.html#authors">Read the author terms</a></div></section></div></div>`;
   }
   return { journal, how, writers, questions, homeNotes: () => noteList(notes.slice(0, 3), "h3"), notes };
 }

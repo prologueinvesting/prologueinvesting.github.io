@@ -165,11 +165,17 @@ function createPrologueBackend(config) {
       notify("error");
     }
   }
+  async function publicWorks() {
+    const { data, error } = await client.rpc("prologue_browse_works");
+    if (missingWorkspace(error)) return valueOf(client.rpc("prologue_public_campaigns"));
+    if (error) throw error;
+    return data;
+  }
   async function catalog() {
     if (!client) return;
     try {
       const [campaigns, settings] = await Promise.all([
-        valueOf(client.rpc("prologue_public_campaigns")),
+        publicWorks(),
         valueOf(
           client.from("prologue_payment_settings").select("mode,fee_bps").eq("singleton", true).single(),
         ),
@@ -222,7 +228,7 @@ function createPrologueBackend(config) {
     const owner = requireUser();
     const row = await valueOf(
       client
-        .rpc("prologue_save_application", {
+        .rpc("prologue_save_work", {
           p_id: id,
           p_revision: rev,
           p_fields: fields,
@@ -325,12 +331,46 @@ function createPrologueBackend(config) {
         .order("created_at", { ascending: false }),
     );
   }
-  async function postUpdate(id, campaign, title, body) {
+  async function chapters(campaign) {
+    const list = [];
+    const perPage = 100;
+    for (;;) {
+      const page = await valueOf(
+        client
+          .from("prologue_chapters")
+          .select("id,title,created_at")
+          .eq("campaign_id", campaign)
+          .order("created_at")
+          .order("id")
+          .range(list.length, list.length + perPage - 1),
+      );
+      list.push(...page);
+      if (page.length < perPage) return list;
+    }
+  }
+  async function chapter(campaign, id) {
+    return valueOf(
+      client
+        .from("prologue_chapters")
+        .select("body")
+        .eq("campaign_id", campaign)
+        .eq("id", id)
+        .maybeSingle(),
+    );
+  }
+  async function postUpdate(id, campaign, title, body, kind = "update") {
     requireUser();
-    const { error } = await client
-      .from("prologue_writer_updates")
-      .insert({ id, campaign_id: campaign, title, body });
-    if (error && error.code !== "23505") throw error;
+    const table = kind === "chapter" ? "prologue_chapters" : "prologue_writer_updates";
+    const { error } = await client.from(table).insert({ id, campaign_id: campaign, title, body });
+    if (!error) return;
+    if (error.code !== "23505") throw error;
+    const previous = await valueOf(
+      client.from(table).select("title,body").eq("campaign_id", campaign).eq("id", id).maybeSingle(),
+    );
+    if (previous?.title !== title || previous?.body !== body)
+      throw new Error(
+        "These pages differ from the earlier submission. Refresh your desk and check the published work.",
+      );
   }
   return {
     state,
@@ -350,6 +390,8 @@ function createPrologueBackend(config) {
     payment,
     receipt,
     updates,
+    chapters,
+    chapter,
     postUpdate,
     errorText,
   };

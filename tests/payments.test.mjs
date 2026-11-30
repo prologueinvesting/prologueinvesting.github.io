@@ -169,6 +169,7 @@ test("guest checkout binds the author, USD cents, 5% fee, receipt and retry", as
   assert.equal(form.get("payment_intent_data[application_fee_amount]"), "250");
   assert.equal(form.get("line_items[0][price_data][unit_amount]"), "5000");
   assert.equal(form.get("line_items[0][price_data][currency]"), "usd");
+  assert.equal(form.get("cancel_url"), site + "#work/" + input.campaign + "/funding");
   assert.equal(
     form.get("success_url"),
     site + "#receipt/" + state.gift.id + "/" + state.gift.receipt_token,

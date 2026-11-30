@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,8 +14,7 @@ const files = [
   "backend.js",
   "desks.js",
   "editorial.js",
-  "library.js",
-  "samples.js",
+  "works.js",
   "assets/bookmark.svg",
   "assets/fonts/type.css",
   "assets/fonts/DM-Sans-OFL.txt",
@@ -23,6 +22,8 @@ const files = [
   "assets/art/evening-library.webp",
   "assets/art/writer-at-work.jpg",
   "assets/art/shivering-sand.jpg",
+  "assets/art/distant-fleet.jpg",
+  "assets/art/return-road.jpg",
   "assets/art/reading-table.webp",
   "assets/art/salt-orchard.webp",
   "assets/art/night-post.webp",
@@ -37,11 +38,15 @@ const directories = new Set(
   }),
 );
 
+const retiredFiles = new Set(["library.js", "samples.js"]);
+const retiredOutput = [];
+
 // Refuse an unexpected output entry instead of publishing or deleting someone else's file.
 function checkOutput(subdir = "") {
   for (const entry of readdirSync(path.join(output, subdir), { withFileTypes: true })) {
     const relative = path.posix.join(subdir, entry.name);
     if (entry.isDirectory() && directories.has(relative)) checkOutput(relative);
+    else if (entry.isFile() && retiredFiles.has(relative)) retiredOutput.push(relative);
     else if (!entry.isFile() || !files.includes(relative))
       throw new Error("Unexpected entry in dist: " + relative);
   }
@@ -52,4 +57,5 @@ for (const file of files) {
   mkdirSync(path.dirname(target), { recursive: true });
   copyFileSync(path.join(root, file), target);
 }
+for (const file of retiredOutput) unlinkSync(path.join(output, file));
 console.log("Prepared " + files.length + " public site files in dist/.");

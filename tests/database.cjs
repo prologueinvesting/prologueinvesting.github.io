@@ -43,7 +43,7 @@ async function testDatabase() {
     ]);
   const transition = (rev, next, note = "") =>
     one("select * from prologue_transition_application($1,$2,$3,$4)", [manuscript, rev, next, note]);
-  const catalog = () => rows("select * from prologue_public_campaigns()");
+  const catalog = () => rows("select * from prologue_browse_works()");
   const receipt = (id, token) => rows("select * from prologue_receipt($1,$2)", [id, token]);
   const settle = (event, time, gift, refund = 0, disputed = false, amount = 5000) =>
     run("select prologue_settle_donation($1,$2,$3,$4,$5,$6,$7,$8,$9)", [
@@ -77,14 +77,31 @@ async function testDatabase() {
     await run("insert into prologue_reviewers values($1)", [editor]);
 
     await member(null);
-    assert.equal((await rows("select * from prologue_sample_titles")).length, 3);
+    assert.equal((await rows("select * from prologue_sample_titles")).length, 5);
     assert.equal((await one("select mode from prologue_payment_settings")).mode, "off");
     await assert.rejects(run("select * from prologue_applications"));
     await member(writer);
-    await run("insert into prologue_saved_books(book_slug) values ('salt-orchard')");
+    await run("insert into prologue_saved_books(book_slug) values ('the-void-behind')");
+    await run("insert into prologue_saved_books(book_slug) values ('the-half-past-ferry')");
+    await assert.rejects(run("insert into prologue_saved_books(book_slug) values ('salt-orchard')"));
     await assert.rejects(run("insert into prologue_saved_books(book_slug) values ('unpublished')"));
     await assert.rejects(run("insert into prologue_reviewers values($1)", [writer]));
-    assert.equal((await save(0)).revision, 1);
+    const saveWork = (revision, form) =>
+      one("select * from prologue_save_work($1,$2,$3,false,null)", [
+        manuscript,
+        revision,
+        { ...fields, work_form: form },
+      ]);
+    await assert.rejects(saveWork(0, "Unknown"));
+    const story = await saveWork(0, "Story");
+    assert.equal(story.work_form, "Story");
+    assert.equal(story.revision, 1);
+    const publishChapter = () =>
+      run(
+        "insert into prologue_chapters(campaign_id,title,body) values($1,'Late light','The streetlights blinked on.')",
+        [manuscript],
+      );
+    await assert.rejects(publishChapter());
     await assert.rejects(save(0));
     await member(reader);
     assert.deepEqual(await rows("select * from prologue_applications"), []);
@@ -110,12 +127,15 @@ async function testDatabase() {
     assert.deepEqual(await catalog(), []);
     await member(writer);
     assert.equal((await transition(6, "published")).status, "published");
+    assert.equal((await catalog())[0].chapter_count, 1);
+    await publishChapter();
     await run(
       "insert into prologue_writer_updates(campaign_id,title,body) values($1,'Revising','The first chapter has a new opening.')",
       [manuscript],
     );
     await member(reader);
     await run("insert into prologue_saved_books(book_slug) values($1)", [manuscript]);
+    await assert.rejects(publishChapter());
     await assert.rejects(
       run("insert into prologue_writer_updates(campaign_id,title,body) values($1,'Test','Test')", [
         manuscript,
@@ -126,6 +146,10 @@ async function testDatabase() {
     await member(null);
     const [publicPage] = await catalog();
     assert.equal(publicPage.sample_text, fields.sample_text);
+    assert.equal(publicPage.work_form, "Story");
+    assert.equal(publicPage.chapter_count, 2);
+    assert.equal((await one("select title from prologue_chapters")).title, "Late light");
+    await assert.rejects(publishChapter());
     assert.ok(publicPage.profile_id && publicPage.profile_id !== writer);
     await assert.rejects(run("select * from prologue_author_profiles"));
     assert.equal(publicPage.checkout_mode, "off");
@@ -179,6 +203,7 @@ async function testDatabase() {
     await member(null);
     assert.deepEqual(await catalog(), []);
     assert.deepEqual(await rows("select * from prologue_writer_updates"), []);
+    assert.deepEqual(await rows("select * from prologue_chapters"), []);
     assert.equal((await receipt(gift.id, gift.receipt_token)).length, 1);
     await member(reader);
     const request = await one(
@@ -205,7 +230,7 @@ async function testDatabase() {
     await member(null);
     assert.equal((await catalog())[0].profile_id, publicPage.profile_id);
     console.log(
-      "PostgreSQL passed: private drafts, review, publication, account isolation, bookmarks, updates, support, donation settlement, refunds and disputes.",
+      "PostgreSQL passed: private drafts, work forms, chapters, review, visibility, bookmarks, support, donation settlement, refunds and disputes.",
     );
   } finally {
     await db.close();
