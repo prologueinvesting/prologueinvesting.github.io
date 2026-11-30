@@ -166,10 +166,12 @@ function createPrologueBackend(config) {
     }
   }
   async function publicWorks() {
-    const { data, error } = await client.rpc("prologue_browse_works");
-    if (missingWorkspace(error)) return valueOf(client.rpc("prologue_public_campaigns"));
-    if (error) throw error;
-    return data;
+    for (const name of ["prologue_funding_works", "prologue_browse_works"]) {
+      const { data, error } = await client.rpc(name);
+      if (!error) return data;
+      if (!missingWorkspace(error)) throw error;
+    }
+    return valueOf(client.rpc("prologue_public_campaigns"));
   }
   async function catalog() {
     if (!client) return;
@@ -226,19 +228,52 @@ function createPrologueBackend(config) {
   }
   async function saveApplication(id, rev, fields, submit, consent) {
     const owner = requireUser();
+    const args = {
+      p_id: id,
+      p_revision: rev,
+      p_fields: fields,
+      p_submit: submit,
+      p_consent_version: consent ? config.policyVersion : null,
+    };
+    let result = await client.rpc("prologue_save_funding_work", args).single();
+    if (
+      missingWorkspace(result.error) &&
+      !fields.first_goal_name &&
+      !fields.publication_goal_name &&
+      !fields.publication_goal &&
+      !fields.funding_target_on &&
+      !fields.publication_month
+    )
+      result = await client.rpc("prologue_save_work", args).single();
+    if (result.error) throw result.error;
+    const row = result.data;
+    if (state.user?.id === owner)
+      state.applications = [row, ...state.applications.filter((a) => a.id !== row.id)];
+    return row;
+  }
+  async function setTimeline(id, revision, stage, fundingDate, publicationMonth) {
+    const owner = requireUser();
     const row = await valueOf(
       client
-        .rpc("prologue_save_work", {
+        .rpc("prologue_set_timeline", {
           p_id: id,
-          p_revision: rev,
-          p_fields: fields,
-          p_submit: submit,
-          p_consent_version: consent ? config.policyVersion : null,
+          p_revision: revision,
+          p_stage: stage,
+          p_funding_date: fundingDate,
+          p_publication_month: publicationMonth,
         })
         .single(),
     );
-    if (state.user?.id === owner)
-      state.applications = [row, ...state.applications.filter((a) => a.id !== row.id)];
+    if (state.user?.id === owner) {
+      state.applications = state.applications.map((a) => (a.id === row.id ? row : a));
+      const listed = state.campaigns.find((a) => a.id === row.id);
+      if (listed)
+        Object.assign(listed, {
+          timeline_stage: row.timeline_stage,
+          funding_target_on: row.funding_target_on,
+          publication_month: row.publication_month,
+        });
+    }
     return row;
   }
   async function transition(row, next, note = "") {
@@ -381,6 +416,7 @@ function createPrologueBackend(config) {
     catalog,
     bookmark,
     saveApplication,
+    setTimeline,
     transition,
     events,
     reviewQueue,

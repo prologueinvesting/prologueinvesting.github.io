@@ -14,7 +14,7 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render 
       withdrawn: "Withdrawn",
     };
   const stages = ["First chapters", "Working draft", "Complete draft", "Revising"];
-  const purposes = ["Writing time", "Editing", "Research", "Access and care"];
+  const purposes = ["Editing", "Writing time", "Research", "Access and care"];
   const blank = {
     title: "",
     pen_name: "",
@@ -24,6 +24,11 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render 
     stage: stages[0],
     purpose: purposes[0],
     amount: "",
+    first_goal_name: "",
+    publication_goal: "",
+    publication_goal_name: "",
+    funding_target_on: "",
+    publication_month: "",
     pitch: "",
     spending_plan: "",
     sample_text: "",
@@ -106,6 +111,32 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render 
     edits.set(key, m);
     return m;
   }
+  function scheduleInputs(d) {
+    return `<div class="field-pair"><label class="field"><span>Funding target date <small>Optional</small></span><input type="date" name="funding_target_on" value="${esc(d.funding_target_on)}"></label>
+      <label class="field"><span>Publication target <small>Optional</small></span><input type="month" name="publication_month" placeholder="YYYY-MM" value="${esc((d.publication_month || "").slice(0, 7))}"></label></div>`;
+  }
+  function scheduleValues(val) {
+    const fundingDate = val("funding_target_on"),
+      month = val("publication_month");
+    if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month))
+      throw new Error("Enter the publication month as YYYY-MM.");
+    if (fundingDate && month && month < fundingDate.slice(0, 7))
+      throw new Error("Choose a publication month on or after the funding target.");
+    return { funding_target_on: fundingDate || null, publication_month: month ? month + "-01" : null };
+  }
+  function timelineForm(a) {
+    const steps = [
+      ["", "Use campaign activity"],
+      ["writing", "Writing"],
+      ["fundraising", "Fundraising"],
+      ["editing", "Working with an editor"],
+      ["publishing", "Preparing for publication"],
+      ["released", "Finished work published"],
+    ];
+    return `<section class="desk-section"><h2>Funding timeline</h2><form data-work-form="timeline" data-id="${a.id}" data-revision="${a.timeline_revision || 0}">
+      <label class="field"><span>Current stage</span><span class="plain-select"><select name="timeline_stage">${steps.map(([key, label]) => `<option value="${key}" ${key === (a.timeline_stage || "") ? "selected" : ""}>${label}</option>`).join("")}</select>${icon("down", "chevron")}</span></label>${scheduleInputs(a)}
+      <p class="fine">Readers see these dates as estimates. The funding target date does not close checkout.</p><button class="button secondary">Save timeline</button>${formNote()}</form></section>`;
+  }
   function fieldsForm(id) {
     const m = model(id),
       d = m.fields;
@@ -114,14 +145,23 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render 
       <label class="field"><span>Form</span>${select("work_form", ["Novel", "Story"], d.work_form)}</label><div class="field-pair"><label class="field"><span>Genre</span><input name="genre" maxlength="80" value="${esc(d.genre)}"></label><label class="field"><span>Draft stage</span>${select("stage", stages, d.stage)}</label></div>
       <label class="field"><span>Short author bio <small>Optional</small></span><textarea name="bio" maxlength="700" rows="2">${esc(d.bio)}</textarea></label><label class="field"><span>What’s it about?</span><textarea name="pitch" maxlength="1800" rows="3">${esc(d.pitch)}</textarea></label>
       <label class="field"><span>Opening pages</span><textarea name="sample_text" maxlength="25000" rows="6" placeholder="These are the first pages readers will see.">${esc(d.sample_text)}</textarea></label></fieldset>
-      <fieldset><legend>The request</legend><div class="field-pair"><label class="field"><span>Goal in US dollars</span><input name="amount" type="number" min="1" max="1000000" step="1" value="${esc(d.amount)}"></label><label class="field"><span>Main expense</span>${select("purpose", purposes, d.purpose)}</label></div>
-      <label class="field"><span>What would donations pay for?</span><textarea name="spending_plan" maxlength="2400" rows="4">${esc(d.spending_plan)}</textarea></label><p class="fine">Rent, care, research, and editing can all go in the plan. Leave out personal addresses and bank details.</p></fieldset>
+      <fieldset><legend>Your funding goals</legend><div class="field-pair"><label class="field"><span>First goal in US dollars</span><input name="amount" type="number" min="1" max="1000000" step="1" value="${esc(d.amount)}"></label><label class="field"><span>What is it for?</span>${select("purpose", purposes, d.purpose)}</label></div>
+      <label class="field"><span>Name the first goal <small>Optional</small></span><input name="first_goal_name" maxlength="90" value="${esc(d.first_goal_name)}" placeholder="A developmental editor"></label>
+      <div class="field-pair"><label class="field"><span>Additional publication goal in USD <small>Optional</small></span><input name="publication_goal" type="number" min="1" max="1000000" step="1" value="${esc(d.publication_goal)}"></label><label class="field"><span>Publication expense <small>Optional</small></span><input name="publication_goal_name" maxlength="90" value="${esc(d.publication_goal_name)}" placeholder="Typesetting and print proofs"></label></div>
+      <label class="field"><span>What would the money cover?</span><textarea name="spending_plan" maxlength="2400" rows="4">${esc(d.spending_plan)}</textarea></label><p class="fine">Describe the edit and how you hope to publish. Allow for Prologue’s 5% fee and Stripe processing. Gifts count toward the first goal before the second.</p>
+      ${scheduleInputs(d)}</fieldset>
       <label class="check-field"><input type="checkbox" name="consent"><span>I am 18 or older, wrote this work or hold the necessary permissions, and authorize private review under the <a class="text-link" href="./legal.html#authors" target="_blank" rel="noopener">author terms</a>. I decide separately whether to publish.</span></label>
       <div class="actions"><button class="button secondary" type="submit" value="save">Save private draft</button><button class="button primary" type="submit" value="submit">Submit for review</button></div>${formNote()}</form>
       <aside class="campaign-proof"><p class="overline">Private proof</p><div class="proof-rule"></div><p class="genre" data-proof="genre">${esc(d.genre || "Manuscript")}</p><h2 data-proof="title">${esc(d.title || "Untitled manuscript")}</h2><p class="author-line">by <span data-proof="pen_name">${esc(d.pen_name || "the writer")}</span></p><p class="proof-pitch" data-proof="pitch">${esc(d.pitch || "Your description appears here.")}</p><dl class="ledger"><div><dt>Funding goal</dt><dd data-proof="amount">${money(Number(d.amount) || 0)}</dd></div><div><dt>Main expense</dt><dd data-proof="purpose">${esc(d.purpose)}</dd></div></dl><p class="fine">Only submitted applications reach the editorial desk.</p></aside></div>`;
   }
   function proof(d) {
-    return `<article class="proof-sheet"><p class="genre">${esc(d.work_form || "Novel")} · ${esc(d.genre)} · ${esc(d.stage)}</p><h2>${esc(d.title || "Untitled manuscript")}</h2><p class="author-line">by ${esc(d.pen_name || "the writer")}</p><p class="white-space">${esc(d.pitch)}</p>${d.bio ? `<h3>About the author</h3><p>${esc(d.bio)}</p>` : ""}<h3>Funding plan</h3><p>${money(Number(d.amount) || 0)} for ${esc(d.purpose.toLowerCase())}</p><p class="white-space">${esc(d.spending_plan)}</p><h3>Opening pages</h3><p class="white-space reading-excerpt">${esc(d.sample_text || "A chapter excerpt will appear here.")}</p></article>`;
+    const targets = [];
+    if (d.first_goal_name) targets.push(["First goal", d.first_goal_name]);
+    if (d.publication_goal)
+      targets.push([d.publication_goal_name || "Additional publication goal", money(d.publication_goal)]);
+    if (d.funding_target_on) targets.push(["Funding target date", d.funding_target_on]);
+    if (d.publication_month) targets.push(["Publication target", d.publication_month.slice(0, 7)]);
+    return `<article class="proof-sheet"><p class="genre">${esc(d.work_form || "Novel")} · ${esc(d.genre)} · ${esc(d.stage)}</p><h2>${esc(d.title || "Untitled manuscript")}</h2><p class="author-line">by ${esc(d.pen_name || "the writer")}</p><p class="white-space">${esc(d.pitch)}</p>${d.bio ? `<h3>About the author</h3><p>${esc(d.bio)}</p>` : ""}<h3>Funding plan</h3><p>${money(Number(d.amount) || 0)} for ${esc(d.purpose.toLowerCase())}</p><p class="white-space">${esc(d.spending_plan)}</p>${targets.length ? ledger(targets) : ""}<h3>Opening pages</h3><p class="white-space reading-excerpt">${esc(d.sample_text || "A chapter excerpt will appear here.")}</p></article>`;
   }
   function eventList(id) {
     const rows = history.get(id) || [];
@@ -147,10 +187,10 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render 
         (editable ? fieldsForm(id) : proof(a)) +
         (a
           ? `<section class="desk-section"><h2>Campaign controls</h2><form data-work-form="status" data-id="${a.id}"><div class="actions">
-      ${["approved", "paused"].includes(a.status) ? '<label class="check-field"><input type="checkbox" name="publishConsent"><span>I authorize Prologue to publish the pen name, bio, work details, funding plan and opening pages shown above.</span></label>' + action("Publish campaign", "published", "primary") : ""}
+      ${["approved", "paused"].includes(a.status) ? '<label class="check-field"><input type="checkbox" name="publishConsent"><span>I authorize Prologue to make my pen name, bio, work details, funding goals, timeline and opening pages public.</span></label>' + action("Publish campaign", "published", "primary") : ""}
       ${a.status === "published" ? action("Pause public campaign", "paused") + '<a class="text-link" href="#work/' + a.id + '">View public page</a>' : ""}
       ${["draft", "submitted", "in_review", "changes_requested", "approved", "paused"].includes(a.status) ? action("Withdraw application", "withdrawn") : ""}</div>${formNote()}</form>
-      ${["approved", "published", "paused"].includes(a.status) ? `<div class="payout-panel"><h3>Author payouts</h3><p>Stripe collects identity and bank details in its own onboarding form.</p><div class="actions"><button data-work="onboard" class="button secondary">Set up payouts</button><button data-work="payout-status" class="text-link">Check connection</button></div>${formNote()}</div>` : ""}</section>
+      ${["approved", "published", "paused"].includes(a.status) ? `<div class="payout-panel"><h3>Author payouts</h3><p>Stripe collects identity and bank details in its own onboarding form.</p><div class="actions"><button data-work="onboard" class="button secondary">Set up payouts</button><button data-work="payout-status" class="text-link">Check connection</button></div>${formNote()}</div>` : ""}</section>${["approved", "published", "paused"].includes(a.status) ? timelineForm(a) : ""}
       ${a.status === "published" ? `<section class="desk-section"><h2>Publish the next chapter</h2><form data-work-form="chapter" data-id="${a.id}"><label class="field"><span>Chapter title</span><input name="title" required maxlength="120"></label><label class="field"><span>Chapter text</span><textarea name="body" required maxlength="25000" rows="8"></textarea></label><p class="fine">These pages will be public under your pen name.</p><button class="button primary">Publish chapter</button>${formNote()}</form></section><section class="desk-section"><h2>Post a writer update</h2><form data-work-form="update" data-id="${a.id}"><label class="field"><span>Headline</span><input name="title" required maxlength="120"></label><label class="field"><span>Public update</span><textarea name="body" required maxlength="3000" rows="3"></textarea></label><button class="button primary">Publish update</button>${formNote()}</form></section>` : ""}${eventList(a.id)}`
           : ""),
     );
@@ -326,12 +366,31 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render 
         const m = model(id);
         for (const k of Object.keys(blank)) m.fields[k] = val(k);
         const send = operation === "submit";
-        if (send && (!f.has("consent") || Object.keys(blank).some((k) => k !== "bio" && !m.fields[k])))
+        const required = [
+          "title",
+          "pen_name",
+          "genre",
+          "work_form",
+          "stage",
+          "purpose",
+          "amount",
+          "pitch",
+          "spending_plan",
+          "sample_text",
+        ];
+        if (send && (!f.has("consent") || required.some((k) => !m.fields[k])))
           throw new Error("Complete each field and confirm the author terms before submitting.");
+        if (send && m.fields.publication_goal_name && !m.fields.publication_goal)
+          throw new Error("Add an amount to the named publication goal.");
         const row = await cloud.saveApplication(
           m.id,
           m.revision,
-          { ...m.fields, amount: m.fields.amount ? Number(m.fields.amount) : null },
+          {
+            ...m.fields,
+            ...scheduleValues(val),
+            publication_goal: Number(m.fields.publication_goal) || null,
+            amount: m.fields.amount ? Number(m.fields.amount) : null,
+          },
           send,
           f.has("consent"),
         );
@@ -343,6 +402,21 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render 
           render(false);
           void enter(["apply", row.id]);
         } else location.hash = "#apply/" + row.id;
+      } else if (name === "timeline") {
+        const dates = scheduleValues(val);
+        const row = await cloud.setTimeline(
+          id,
+          Number(form.dataset.revision),
+          val("timeline_stage") || null,
+          dates.funding_target_on,
+          dates.publication_month,
+        );
+        if (s.user?.id !== owner) return;
+        form.dataset.revision = row.timeline_revision;
+        const sheet = form.closest(".workspace")?.querySelector(".proof-sheet");
+        if (sheet) sheet.outerHTML = proof(row);
+        await cloud.catalog();
+        message(form, row.status === "published" ? "Your timeline is public." : "Timeline saved.");
       } else if (name === "status" || name === "review") {
         const row = name === "review" ? reviewing : s.applications.find((a) => a.id === id);
         if (operation === "published" && !f.has("publishConsent"))
@@ -384,12 +458,15 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render 
       }
     } catch (e) {
       message(form, cloud.errorText(e));
-      if (name === "application" && /changed|closed for edits/.test(e.message || "")) {
+      if (
+        (name === "application" || name === "timeline") &&
+        /changed|closed for edits/.test(e.message || "")
+      ) {
         const reload = document.createElement("button");
         reload.type = "button";
         reload.className = "text-link";
-        reload.dataset.work = "reload-draft";
-        reload.textContent = "Discard these edits and reload the saved copy";
+        reload.dataset.work = name === "timeline" ? "retry" : "reload-draft";
+        reload.textContent = "Reload the saved copy";
         form.querySelector("[data-form-message]")?.append(" ", reload);
       }
     } finally {

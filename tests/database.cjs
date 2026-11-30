@@ -43,7 +43,9 @@ async function testDatabase() {
     ]);
   const transition = (rev, next, note = "") =>
     one("select * from prologue_transition_application($1,$2,$3,$4)", [manuscript, rev, next, note]);
-  const catalog = () => rows("select * from prologue_browse_works()");
+  const catalog = () => rows("select * from prologue_funding_works()");
+  const timeline = (rev, stage, fund = "2027-04-30", publication = "2027-06-01") =>
+    one("select * from prologue_set_timeline($1,$2,$3,$4,$5)", [manuscript, rev, stage, fund, publication]);
   const receipt = (id, token) => rows("select * from prologue_receipt($1,$2)", [id, token]);
   const settle = (event, time, gift, refund = 0, disputed = false, amount = 5000) =>
     run("select prologue_settle_donation($1,$2,$3,$4,$5,$6,$7,$8,$9)", [
@@ -86,16 +88,29 @@ async function testDatabase() {
     await assert.rejects(run("insert into prologue_saved_books(book_slug) values ('salt-orchard')"));
     await assert.rejects(run("insert into prologue_saved_books(book_slug) values ('unpublished')"));
     await assert.rejects(run("insert into prologue_reviewers values($1)", [writer]));
-    const saveWork = (revision, form) =>
-      one("select * from prologue_save_work($1,$2,$3,false,null)", [
+    const saveWork = (revision, form, extra = {}) =>
+      one("select * from prologue_save_funding_work($1,$2,$3,false,null)", [
         manuscript,
         revision,
-        { ...fields, work_form: form },
+        {
+          ...fields,
+          work_form: form,
+          first_goal_name: "A week to revise",
+          publication_goal: 250,
+          publication_goal_name: "Typesetting and proofs",
+          funding_target_on: "2027-04-15",
+          publication_month: "2027-05-01",
+          ...extra,
+        },
       ]);
     await assert.rejects(saveWork(0, "Unknown"));
+    await assert.rejects(saveWork(0, "Story", { first_goal_name: "x".repeat(91) }));
+    await assert.rejects(saveWork(0, "Story", { publication_goal: -1 }));
+    await assert.rejects(saveWork(0, "Story", { publication_month: "2027-03-01" }));
     const story = await saveWork(0, "Story");
     assert.equal(story.work_form, "Story");
     assert.equal(story.revision, 1);
+    await assert.rejects(timeline(story.timeline_revision, "editing"));
     const publishChapter = () =>
       run(
         "insert into prologue_chapters(campaign_id,title,body) values($1,'Late light','The streetlights blinked on.')",
@@ -127,6 +142,17 @@ async function testDatabase() {
     assert.deepEqual(await catalog(), []);
     await member(writer);
     assert.equal((await transition(6, "published")).status, "published");
+    const scheduled = await timeline(story.timeline_revision, "editing");
+    assert.equal(scheduled.timeline_stage, "editing");
+    assert.equal(scheduled.publication_goal, 250);
+    assert.equal(
+      (await timeline(story.timeline_revision, "editing")).timeline_revision,
+      scheduled.timeline_revision,
+    );
+    await assert.rejects(timeline(story.timeline_revision, "released"));
+    await assert.rejects(timeline(scheduled.timeline_revision, "unknown"));
+    await assert.rejects(timeline(scheduled.timeline_revision, "editing", "2027-04-15", "2027-05-12"));
+    await assert.rejects(saveWork(7, "Story", { publication_goal: 500 }));
     assert.equal((await catalog())[0].chapter_count, 1);
     await publishChapter();
     await run(
@@ -134,6 +160,7 @@ async function testDatabase() {
       [manuscript],
     );
     await member(reader);
+    await assert.rejects(timeline(scheduled.timeline_revision, "released"));
     await run("insert into prologue_saved_books(book_slug) values($1)", [manuscript]);
     await assert.rejects(publishChapter());
     await assert.rejects(
@@ -145,6 +172,16 @@ async function testDatabase() {
     await assert.rejects(run("update prologue_payment_settings set mode='live'"));
     await member(null);
     const [publicPage] = await catalog();
+    assert.equal(publicPage.purpose, "Writing time");
+    assert.equal(publicPage.first_goal_name, "A week to revise");
+    assert.equal(publicPage.publication_goal_name, "Typesetting and proofs");
+    assert.equal(publicPage.timeline_stage, "editing");
+    assert.equal(publicPage.publication_goal, 250);
+    assert.equal(
+      (await one("select publication_month::text from prologue_funding_works()")).publication_month,
+      "2027-06-01",
+    );
+    await assert.rejects(timeline(scheduled.timeline_revision, "publishing"));
     assert.equal(publicPage.sample_text, fields.sample_text);
     assert.equal(publicPage.work_form, "Story");
     assert.equal(publicPage.chapter_count, 2);
@@ -229,6 +266,10 @@ async function testDatabase() {
     await run("select prologue_transition_application($1,2,'published','')", [another]);
     await member(null);
     assert.equal((await catalog())[0].profile_id, publicPage.profile_id);
+    assert.equal((await catalog())[0].publication_goal, null);
+    assert.equal((await catalog())[0].first_goal_name, null);
+    assert.equal((await catalog())[0].publication_goal_name, null);
+    assert.equal((await catalog())[0].funding_target_on, null);
     console.log(
       "PostgreSQL passed: private drafts, work forms, chapters, review, visibility, bookmarks, support, donation settlement, refunds and disputes.",
     );

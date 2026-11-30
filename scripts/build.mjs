@@ -12,6 +12,7 @@ const files = [
   "config.js",
   "app.js",
   "backend.js",
+  "funding.js",
   "desks.js",
   "editorial.js",
   "works.js",
@@ -19,15 +20,6 @@ const files = [
   "assets/fonts/type.css",
   "assets/fonts/DM-Sans-OFL.txt",
   "assets/fonts/Instrument-Serif-OFL.txt",
-  "assets/art/evening-library.webp",
-  "assets/art/writer-at-work.jpg",
-  "assets/art/shivering-sand.jpg",
-  "assets/art/distant-fleet.jpg",
-  "assets/art/return-road.jpg",
-  "assets/art/reading-table.webp",
-  "assets/art/salt-orchard.webp",
-  "assets/art/night-post.webp",
-  "assets/art/glasshouse-ledger.webp",
   "vendor/supabase/supabase-2.119.2.js",
   "vendor/supabase/LICENSE",
 ];
@@ -38,14 +30,27 @@ const directories = new Set(
   }),
 );
 
-const retiredFiles = new Set(["library.js", "samples.js"]);
+const retiredFiles = new Set([
+  "library.js",
+  "samples.js",
+  "assets/art/evening-library.webp",
+  "assets/art/writer-at-work.jpg",
+  "assets/art/shivering-sand.jpg",
+  "assets/art/distant-fleet.jpg",
+  "assets/art/return-road.jpg",
+  "assets/art/reading-table.webp",
+  "assets/art/salt-orchard.webp",
+  "assets/art/night-post.webp",
+  "assets/art/glasshouse-ledger.webp",
+]);
 const retiredOutput = [];
 
 // Refuse an unexpected output entry instead of publishing or deleting someone else's file.
 function checkOutput(subdir = "") {
   for (const entry of readdirSync(path.join(output, subdir), { withFileTypes: true })) {
     const relative = path.posix.join(subdir, entry.name);
-    if (entry.isDirectory() && directories.has(relative)) checkOutput(relative);
+    if (entry.isDirectory() && (directories.has(relative) || relative === "assets/art"))
+      checkOutput(relative);
     else if (entry.isFile() && retiredFiles.has(relative)) retiredOutput.push(relative);
     else if (!entry.isFile() || !files.includes(relative))
       throw new Error("Unexpected entry in dist: " + relative);

@@ -7,7 +7,6 @@ function prologueEditorial({ icon, ledger }) {
       kind: "Editing",
       title: "Reading an editor’s estimate",
       deck: "What a writer can learn from a quote before handing over a draft.",
-      art: "reading-table",
       sections: [
         [
           "Start with the pages",
@@ -25,33 +24,31 @@ function prologueEditorial({ icon, ledger }) {
       link: ["Submission guidelines", "#writers"],
     },
     {
-      id: "rent-and-writing-time",
-      kind: "Writing life",
-      title: "Putting rent in a writing budget",
-      deck: "How to describe the time a gift would make possible without sharing private financial details.",
-      art: "night-post",
+      id: "after-the-edit",
+      kind: "Publication",
+      title: "After the edit",
+      deck: "What to budget for between the editor’s last pass and a reader’s finished copy.",
       sections: [
         [
-          "Name the work and the time",
-          "A writer might need four Fridays away from a second job to revise a difficult opening. Another might need a week near an archive. Start with the work, then name the living expense that would make the time possible.",
+          "Get the revised pages ready",
+          "Ask the editor what comes back with the manuscript. A letter about the structure of a novel leaves a different amount of work for the writer than a set of line edits. Leave room in the schedule to read the notes and make revisions.",
         ],
         [
-          "Show the arithmetic",
-          "Give each expense an amount and a time period. If rent is shared, use the portion you pay. If childcare falls on two writing days, say so. Leave leases, home addresses and children’s names out of the public plan.",
+          "Choose a route to publication",
+          "A writer submitting to a press might prepare a synopsis and a few polished chapters. A writer publishing independently may need quotes for proofreading, typesetting and a cover. A print edition also needs a proof copy.",
         ],
         [
-          "Keep readers in the loop",
-          "A short note after the writing break can say what changed in the draft. If the dates move or the money needs to go toward a different expense, explain the change on the campaign. A reader gave to the writer and does not direct the revision.",
+          "Set the next goal",
+          "If the campaign has a separate publication budget, readers can see when the editing goal is covered and how much remains for the book itself. A target month gives readers a sense of the schedule while the writer works out the details.",
         ],
       ],
-      link: ["Read about the author program", "#writers"],
+      link: ["Read the author program", "#writers"],
     },
     {
       id: "where-a-gift-goes",
       kind: "Giving",
       title: "Where a reader’s gift goes",
       deck: "The writer, the receipt, the processing fee and the figure on the campaign page.",
-      art: "reading-table",
       sections: [
         [
           "At checkout",
@@ -73,7 +70,6 @@ function prologueEditorial({ icon, ledger }) {
       kind: "Author rights",
       title: "Sharing a first chapter",
       deck: "Which parts of an application stay private and what a writer chooses to publish.",
-      art: "glasshouse-ledger",
       sections: [
         [
           "The private read",
@@ -90,11 +86,32 @@ function prologueEditorial({ icon, ledger }) {
       ],
       link: ["Read the author terms", "./legal.html#authors"],
     },
+    {
+      id: "rent-and-writing-time",
+      kind: "Writing life",
+      title: "Putting rent in a writing budget",
+      deck: "How to describe the time a gift would make possible without sharing private financial details.",
+      sections: [
+        [
+          "Name the work and the time",
+          "A writer might need four Fridays away from a second job to revise a difficult opening. Another might need a week near an archive. Start with the work, then name the living expense that would make the time possible.",
+        ],
+        [
+          "Show the arithmetic",
+          "Give each expense an amount and a time period. If rent is shared, use the portion you pay. If childcare falls on two writing days, say so. Leave leases, home addresses and children’s names out of the public plan.",
+        ],
+        [
+          "Keep readers in the loop",
+          "A short note after the writing break can say what changed in the draft. If your revision takes longer than expected, share the new dates on your work page. A reader gave to the writer and does not direct the revision.",
+        ],
+      ],
+      link: ["Read about the author program", "#writers"],
+    },
   ];
   const faq = [
     [
-      "Can I help pay a writer’s rent?",
-      "Yes. A writer can ask for help with living expenses, editing, research or childcare. Their campaign describes what they expect the money to cover.",
+      "What does an editing gift pay for?",
+      "The author chooses and pays the editor. Their budget spells out the work, such as a manuscript assessment or a line edit. After revising, the author can approach a press or publish independently.",
     ],
     [
       "How much reaches the writer?",
@@ -124,20 +141,19 @@ function prologueEditorial({ icon, ledger }) {
       .join("")}</div>`;
   }
   function noteList(items, heading = "h2") {
-    const [first, ...rest] = items;
-    return `<div class="editorial-index"><article class="lead-story"><a class="story-plate" href="#journal/${first.id}" aria-label="${first.title}"><img src="./assets/art/${first.art}.webp" width="720" height="480" alt="" loading="lazy"></a><p class="catalog-meta">${first.kind}</p><${heading}><a href="#journal/${first.id}">${first.title}</a></${heading}><p>${first.deck}</p></article><div class="story-list">${rest.map((n) => `<article><p class="catalog-meta">${n.kind}</p><${heading}><a href="#journal/${n.id}">${n.title}</a></${heading}><p>${n.deck}</p></article>`).join("")}</div></div>`;
+    return `<div class="editorial-index">${items.map((n) => `<article><p class="catalog-meta">${n.kind}</p><${heading}><a href="#journal/${n.id}">${n.title}</a></${heading}><p>${n.deck}</p></article>`).join("")}</div>`;
   }
   function journal(id) {
     const n = notes.find((item) => item.id === id);
     if (!n)
-      return `<div class="wrap inner-page"><header class="page-heading"><h1>Field notes</h1><p>On editing, writing expenses and what it takes to finish a manuscript.</p></header>${noteList(notes)}</div>`;
-    return `<div class="wrap inner-page"><nav class="crumb" aria-label="Breadcrumb"><a href="#journal">Field notes</a><span aria-hidden="true">/</span><span>${n.kind}</span></nav><article class="feature-article"><header><h1>${n.title}</h1><p class="article-deck">${n.deck}</p></header><img class="journal-plate" src="./assets/art/${n.art}.webp" alt="" width="960" height="640">${n.sections.map(([h, p]) => `<section><h2>${h}</h2><p>${p}</p></section>`).join("")}<a class="text-link" href="${n.link[1]}">${n.link[0]}</a></article></div>`;
+      return `<div class="wrap inner-page"><header class="page-heading"><h1>Field notes</h1><p>On working with an editor, planning a budget and preparing a manuscript for publication.</p></header>${noteList(notes)}</div>`;
+    return `<div class="wrap inner-page"><nav class="crumb" aria-label="Breadcrumb"><a href="#journal">Field notes</a><span aria-hidden="true">/</span><span>${n.kind}</span></nav><article class="feature-article"><header><h1>${n.title}</h1><p class="article-deck">${n.deck}</p></header>${n.sections.map(([h, p]) => `<section><h2>${h}</h2><p>${p}</p></section>`).join("")}<a class="text-link" href="${n.link[1]}">${n.link[0]}</a></article></div>`;
   }
   function how() {
-    return `<div class="wrap inner-page"><header class="page-heading"><h1>Giving to a writer</h1><p>Read the pages, meet the writer and decide whether to help with the next part of the work.</p></header>
+    return `<div class="wrap inner-page"><header class="page-heading"><h1>Giving to a writer</h1><p>Read the opening and see what an editor would cost. Your gift goes to the writer, who hires the editor and decides how to publish.</p></header>
       <div class="info-columns"><div class="process-list">
         <article><h2>Start with the manuscript</h2><p>Each work published on Prologue has a chapter list, a description and the stage of the draft. Read the opening for free and save the work to your shelf. Some writers publish on their own sites. Their reading links take you there.</p></article>
-        <article><h2>Look at the funding plan</h2><p>The writer sets a goal and names the expenses behind it. That might mean a structural edit, several train journeys to an archive, or rent during a month of revision.</p></article>
+        <article><h2>Look at the funding plan</h2><p>The work page names the next goal and shows the amount raised and still needed. A writer can budget for an editor first and set a second goal for publishing costs. Their timeline shows the stage of the manuscript and any target dates.</p></article>
         <article><h2>Make a gift</h2><p>On an open campaign, choose an amount and review the fee. Stripe handles checkout and credits the gift to the writer’s connected account. Keep the receipt for your records.</p></article>
       </div><aside class="fee-panel"><h2>On a $50 gift</h2>${ledger(
         [
@@ -150,10 +166,10 @@ function prologueEditorial({ icon, ledger }) {
       <section class="info-faq questions-grid"><h2>Reader questions</h2>${questions()}</section></div>`;
   }
   function writers() {
-    return `<div class="writers-page"><div class="writer-opening"><div class="wrap writer-lead"><div><h1>For writers</h1><p>Share the opening of a novel or short story you’re writing. Ask readers for help with the work ahead, whether it’s paying an editor or covering rent while you revise.</p><a class="button primary" href="#apply">Start an application</a></div><img src="./assets/art/evening-library.webp" alt="An open manuscript on a wooden desk under a reading lamp." width="840" height="560"></div></div>
+    return `<div class="writers-page"><div class="writer-opening"><div class="wrap writer-lead"><h1>For writers</h1><div><p>Share the opening of your novel or story. Show readers what an editor will cost and how you plan to publish the finished work.</p><a class="button primary" href="#apply">Start an application</a></div></div></div>
       <div class="wrap inner-page"><section class="guidelines"><h2>Submission guidelines</h2><div class="process-list">
         <article><h3>Send your pages</h3><p>Include a title, a pen name, a description of the work and opening pages of up to 25,000 characters. Submit human-written work that you own or have permission to share.</p></article>
-        <article><h3>Tell us what you need</h3><p>Set a goal in US dollars. Describe the work you plan to finish and how the money would help. Personal addresses and bank information belong outside the manuscript.</p></article>
+        <article><h3>Tell us what you need</h3><p>Name the edit you need, the amount you hope to raise and what it will cover. You can include a second goal for costs such as a cover, page layout or proofs. Readers will see both budgets.</p></article>
         <article><h3>Review the proof</h3><p>Save a private draft, then submit it to the editorial desk. After approval, you can connect a US payout account and choose when your page becomes public. Authors must be at least 18.</p></article>
       </div></section><section class="writer-rights"><h2>You keep the copyright.</h2><div><p>Choose your opening pages. Publish the next chapter, send readers a note or pause your campaign as the draft changes.</p><a class="text-link" href="./legal.html#authors">Read the author terms</a></div></section></div></div>`;
   }

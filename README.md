@@ -1,6 +1,6 @@
 # Prologue
 
-A place to read and support novels and short stories as they are written. Readers can read a chapter, bookmark a manuscript and give toward expenses such as editing, research or rent. Prologue receives 5% of each completed gift. An author publishes their own campaign after editorial approval.
+A place to read and support novels and short stories as they are written. Readers can read a chapter, bookmark a manuscript and help a writer hire an editor and prepare the finished work for publication. Prologue receives 5% of each completed gift. An author publishes their own campaign after editorial approval.
 
 ## Local preview
 
@@ -38,7 +38,7 @@ supabase functions deploy prologue-payments --project-ref tugngfjgkomvtvabrikj
 supabase functions deploy prologue-stripe-events --project-ref tugngfjgkomvtvabrikj
 ```
 
-The migrations are transactional. The payments migration starts payment mode at `off`. The serial works migration adds a novel or story designation, public chapters and bookmarks for linked ongoing fiction. Existing drafts and saved references are preserved. The public campaign query exposes only fields approved for publication. Account email, application history, processor account IDs and private receipt tokens stay out of the catalog.
+The migrations are transactional. The payments migration starts payment mode at `off`. The serial works migration adds a novel or story designation, public chapters and bookmarks for linked ongoing fiction. Existing drafts and saved references are preserved. The funding timeline migration adds optional target dates, author-reported progress and a second, reviewed publication budget. Confirmed live gifts fill the first budget before counting toward the second. Proposed budgets on the two Prologue titles are unfunded and do not accept gifts. The public campaign query exposes only fields approved for publication. Account email, application history, processor account IDs and private receipt tokens stay out of the catalog.
 
 In Supabase Authentication, enable email sign-in, set the Site URL and allow the exact frontend callback addresses you serve, including any path. For a local preview allow `http://127.0.0.1:8396/` and, if used, `http://127.0.0.1:8396/index.html`. Prologue sends a PKCE magic link. Open it in the same browser that requested it. Configure a sender and custom SMTP for public accounts. Supabase’s default sender only delivers to project team addresses. [Email authentication](https://supabase.com/docs/guides/auth/auth-email-passwordless) and [SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp).
 

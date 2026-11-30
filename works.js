@@ -12,7 +12,12 @@ const prologueFiction = [
     stage: "In progress",
     pitch:
       "Nell runs the ferry her father left her. A boy pays his fare with a ticket from the crossing that cost her grandfather his boat.",
-    art: "shivering-sand.jpg",
+    cover: "ferry",
+    goal: 2400,
+    purpose: "Editing",
+    goalLabel: "A developmental editor",
+    fundingTarget: "2027-03-31",
+    publicationMonth: "2027-11-01",
     chapters: [
       {
         id: "1",
@@ -96,7 +101,12 @@ Out at the landing the ferry bell rang twice, and then twice again. Two doubles 
     stage: "In progress",
     pitch:
       "On the last afternoon before a city greenhouse closes, two sisters come for the same lemon tree. Each has promised it to someone else.",
-    art: "glasshouse-ledger.webp",
+    cover: "lemon",
+    goal: 350,
+    purpose: "Editing",
+    goalLabel: "A line edit",
+    fundingTarget: "2027-02-28",
+    publicationMonth: "2027-05-01",
     chapters: [
       {
         id: "1",
@@ -157,7 +167,6 @@ const readingLinks = [
     firstUrl: "https://derinstories.com/2025/11/19/1-what-every-girl-wants/",
     indexUrl: "https://derinstories.com/the-void-behind/",
     authorUrl: "https://derinstories.com/",
-    art: "distant-fleet.jpg",
   },
   {
     id: "the-bloodmaiden",
@@ -175,7 +184,6 @@ const readingLinks = [
     firstUrl: "https://inmydaydreams.com/archives/11517",
     indexUrl: "https://inmydaydreams.com/archives/category/the-bloodmaiden-series",
     authorUrl: "https://inmydaydreams.com/about/the-author",
-    art: "return-road.jpg",
   },
   {
     id: "once-upon-a-time",
@@ -193,6 +201,5 @@ const readingLinks = [
     firstUrl: "https://mattgemmell.com/books/once-upon-a-time/stories/nine-mile-burn/",
     indexUrl: "https://mattgemmell.com/books/once-upon-a-time/stories/",
     authorUrl: "https://mattgemmell.com/about/",
-    art: "night-post.webp",
   },
 ];

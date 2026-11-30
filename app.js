@@ -61,13 +61,20 @@ function startPrologue() {
         genre: row.genre,
         chapterCount: Number(row.chapter_count) || 1,
         updated: row.last_chapter_at || row.published_at,
+        listedAt: row.published_at,
         stage: row.stage,
         purpose: row.purpose,
         goal: row.goal,
+        goalLabel: row.first_goal_name,
+        publicationGoal: row.publication_goal,
+        publicationGoalLabel: row.publication_goal_name,
+        timelineStage: row.timeline_stage,
+        fundingTarget: row.funding_target_on,
+        publicationMonth: row.publication_month,
         pitch: row.pitch,
         ask: row.spending_plan,
         chapter: row.sample_text,
-        raised: Number(row.raised_cents) / 100,
+        raisedCents: Number(row.raised_cents),
         gifts: Number(row.gifts),
         mode: row.checkout_mode,
         feeBps: row.fee_bps,
@@ -97,12 +104,12 @@ function startPrologue() {
     timer = setTimeout(() => notice.classList.remove("is-visible"), 3300);
   }
   const ed = prologueEditorial({ icon, ledger });
+  const funding = prologueFunding({ esc, money });
   const work = prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render });
 
-  function plate(b) {
-    if (b.art)
-      return `<img class="work-art" src="./assets/art/${b.art}" width="640" height="420" alt="" loading="lazy">`;
-    return `<div class="manuscript-leaf" aria-hidden="true"><span>${esc(b.author)}</span><p>${esc((b.chapter || "").slice(0, 420))}</p></div>`;
+  function cover(b) {
+    if (!b.cover) return "";
+    return `<div class="book-cover cover-${esc(b.cover)}" aria-hidden="true"><span class="cover-title">${esc(b.title)}</span><span class="cover-credit">${esc(b.author)}</span></div>`;
   }
   function startLink(b, cls = "text-link") {
     const href = b.site ? b.firstUrl : `#read/${b.id}/1`;
@@ -113,16 +120,12 @@ function startPrologue() {
       : b.chapters && b.form === "Novel"
         ? "Read chapter one"
         : "Read the opening";
-    return `<a class="${cls}" href="${href}">${label}${b.site ? ' <span aria-hidden="true">↗</span>' : ""}</a>`;
+    return `<a class="${cls}" href="${href}"${b.site ? ` aria-label="${label} on ${esc(b.site)}"` : ""}>${label}</a>`;
   }
   function bookmark(b, compact = false) {
     const key = b.id,
       on = saved().includes(key);
     return `<button type="button" class="${compact ? "listing-save icon-button" : "button secondary"} save-button" data-action="save" data-id="${esc(key)}" aria-label="${on ? "Remove" : "Save"} ${esc(b.title)} ${on ? "from" : "to"} my shelf" aria-pressed="${on}">${icon("bookmark")}${compact ? "" : on ? "Saved to shelf" : "Save to shelf"}</button>`;
-  }
-  function progress(b) {
-    const percent = Math.round((b.raised / b.goal) * 100) || 0;
-    return `<div class="funding-line"><span><strong>${money(b.raised)}</strong> of ${money(b.goal)}</span><span>${percent}%</span></div><progress class="funding-bar" max="${b.goal}" value="${Math.min(b.raised, b.goal)}" aria-label="${percent}% of the funding goal"></progress>`;
   }
   function recordMeta(b) {
     return [b.form, b.genre, b.stage].map(esc).join(" · ");
@@ -131,13 +134,13 @@ function startPrologue() {
     const chapters = count(b.chapterCount) + (b.chapterCount === 1 ? " chapter" : " chapters");
     return chapters + " on Prologue" + (b.updated ? " · Updated " + date(b.updated) : "");
   }
-  function writeListing(b, compact = false) {
+  function writeListing(b, compact = false, showCover = true) {
     const tag = compact ? "h3" : "h2";
     const location = b.site ? esc(b.site) : chapterInfo(b);
-    return `<article class="work-listing"><a class="work-picture" href="${path(b)}" aria-label="About ${esc(b.title)}">${plate(b)}</a>
+    return `<article class="work-listing">${showCover ? cover(b) : ""}
       <div class="work-description"><p class="catalog-meta">${recordMeta(b)}</p><${tag}><a href="${path(b)}">${esc(b.title)}</a></${tag}>
       <a class="byline" href="#author/${b.authorId}">${esc(b.author)}</a><p class="work-pitch">${esc(b.pitch)}</p>
-      <div class="work-reading">${startLink(b)}<span>${location}</span></div></div>${bookmark(b, true)}</article>`;
+      <div class="work-reading">${startLink(b)}<span>${location}</span></div>${funding.summary(b)}</div>${bookmark(b, true)}</article>`;
   }
   function crumb(rows) {
     return `<nav class="crumb" aria-label="Breadcrumb">${rows.map(([label, href]) => (href ? `<a href="${href}">${esc(label)}</a>` : `<span aria-current="page">${esc(label)}</span>`)).join('<span class="slash" aria-hidden="true">/</span>')}</nav>`;
@@ -145,10 +148,20 @@ function startPrologue() {
   function heading(title, description = "") {
     return `<header class="page-heading"><h1>${esc(title)}</h1>${description ? `<p>${esc(description)}</p>` : ""}</header>`;
   }
-  function homeWorks() {
-    return `<div class="home-work-grid">${allWorks()
+  function fillHome() {
+    const works = allWorks();
+    const first = works.find((b) => b.chapter?.trim() || b.chapters?.[0]?.body);
+    const slot = document.querySelector("#opening-excerpt");
+    if (first) {
+      const text = (first.chapter || first.chapters[0].body).trim().split(/\n/)[0];
+      const excerpt = text.length > 230 ? text.slice(0, 226).replace(/\s+\S*$/, "") + "…" : text;
+      slot.innerHTML = `<figure class="opening-excerpt">${cover(first)}<div><blockquote>${esc(excerpt)}</blockquote><figcaption><a class="text-link" href="#read/${first.id}/1">${esc(first.title)} · Chapter 1</a></figcaption></div></figure>`;
+    } else {
+      slot.replaceChildren();
+    }
+    document.querySelector("#home-works").innerHTML = `<div class="home-work-grid">${works
       .slice(0, 3)
-      .map((b) => writeListing(b, true))
+      .map((b) => writeListing(b, true, false))
       .join("")}</div>`;
   }
   const formats = [
@@ -282,32 +295,35 @@ function startPrologue() {
   function fundingText(b) {
     return `<h2>The funding plan</h2><p class="white-space">${esc(b.ask)}</p>${ledger([
       ["Main expense", b.purpose],
-      ["Funding goal", money(b.goal)],
+      [b.goalLabel || "First funding goal", money(b.goal)],
+      ...(b.publicationGoal
+        ? [[b.publicationGoalLabel || "Additional publication goal", money(b.publicationGoal)]]
+        : []),
     ])}
       <p>The writer receives confirmed gifts even if the campaign falls short of its goal. Prologue takes 5% of each gift. Stripe processing also comes out of the author’s share.</p><a class="text-link" href="./legal.html#fees">Fees and payouts</a>`;
   }
-  function giftPanel(b) {
-    const active = ["live", "test"].includes(b.mode);
-    return `<aside class="funding-box"><h2>Support the writer</h2>${progress(b)}<p class="funding-count">${count(b.gifts)} ${b.gifts === 1 ? "gift" : "gifts"} received</p>
-      ${active ? `<button class="button primary full" type="button" data-action="donate" data-id="${b.id}">${b.mode === "test" ? "Open test checkout" : "Give to " + esc(b.author)}</button>` : "<p>Donations are currently closed.</p>"}
-      <p class="fine">${b.mode === "test" ? "Stripe is in test mode. No money is collected. " : ""}<a class="text-link" href="./legal.html#giving">Giving disclosures</a></p></aside>`;
-  }
-  function workIntro(b) {
-    return `${crumb([["Browse", "#browse"], [b.title]])}<section class="book-intro"><div class="detail-illustration">${plate(b)}</div><div><p class="catalog-meta">${recordMeta(b)}</p><h1>${esc(b.title)}</h1><a class="author-line" href="#author/${b.authorId}">${esc(b.author)}</a><p class="book-deck">${esc(b.pitch)}</p><div class="actions">${startLink(b, "button primary")}${bookmark(b)}</div>
-    <p class="reading-host">${b.site ? "Read on " + esc(b.site) : chapterInfo(b)}</p></div></section>`;
+  function workPage(b, sections) {
+    return `<div class="wrap inner-page book-page">${crumb([["Browse", "#browse"], [b.title]])}<section class="book-intro"><div><p class="catalog-meta">${recordMeta(b)}</p><h1>${esc(b.title)}</h1><a class="author-line" href="#author/${b.authorId}">${esc(b.author)}</a><p class="book-deck">${esc(b.pitch)}</p><div class="actions">${startLink(b, "button primary")}${bookmark(b)}</div>
+    <p class="reading-host">${b.site ? "Read on " + esc(b.site) : chapterInfo(b)}</p></div>${cover(b)}</section>
+    <div class="work-body">${funding.timeline(b)}${funding.panel(b)}<div class="work-sections">${sections}</div></div></div>`;
   }
   function linkedWork(b) {
     const story = b.form === "Story",
       index = story ? "All stories" : "All chapters";
-    return `<div class="wrap inner-page book-page">${workIntro(b)}<div class="detail-columns"><div class="linked-chapters"><h2>${story ? "Stories" : "Chapters"}</h2>
-      <div class="chapter-list"><a href="${b.firstUrl}"><span>${esc(b.firstTitle)}</span><span class="chapter-meta">${b.firstLabel} ↗</span></a><a href="${b.indexUrl}">${index}<span class="chapter-meta">Writer’s index ↗</span></a></div></div>
-      <aside class="paper-panel"><h2>Where to read</h2><p>${esc(b.author)} publishes this work on ${esc(b.site)}.</p><a class="text-link" href="${b.authorUrl}">Visit the writer’s site ↗</a></aside></div></div>`;
+    return workPage(
+      b,
+      `<div class="linked-chapters"><h2>${story ? "Stories" : "Chapters"}</h2>
+      <div class="chapter-list"><a href="${b.firstUrl}"><span>${esc(b.firstTitle)}</span><span class="chapter-meta">${b.firstLabel}</span></a><a href="${b.indexUrl}">${index}<span class="chapter-meta">Writer’s index</span></a></div><p class="work-footnote"><a class="text-link" href="${b.authorUrl}">Visit the writer’s site</a></p></div>`,
+    );
   }
   function book(b, tab = "chapters") {
     if (b.site) return linkedWork(b);
     if (b.chapters) {
       const other = prologueFiction.filter((w) => w.id !== b.id);
-      return `<div class="wrap inner-page book-page">${workIntro(b)}<div class="detail-columns"><section>${chaptersPanel(b)}</section><aside class="paper-panel"><h2>More by Prologue</h2>${other.map((w) => `<p><a class="text-link" href="${path(w)}">${esc(w.title)}</a></p>`).join("")}</aside></div></div>`;
+      return workPage(
+        b,
+        `<section>${chaptersPanel(b)}</section><p class="work-footnote">More by Prologue · ${other.map((w) => `<a class="text-link" href="${path(w)}">${esc(w.title)}</a>`).join(", ")}</p>`,
+      );
     }
     const tabs = [
       ["chapters", "Chapters"],
@@ -321,7 +337,10 @@ function startPrologue() {
         : tab === "updates"
           ? `<h2>Writer updates</h2>${updatesContent(b)}`
           : chaptersPanel(b);
-    return `<div class="wrap inner-page book-page">${workIntro(b)}<div class="detail-columns"><div><nav class="detail-nav" aria-label="Work sections">${tabs.map(([id, label]) => `<a href="${path(b)}${id === "chapters" ? "" : "/" + id}" ${id === tab ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav><div class="prose detail-panel">${panel}</div></div>${giftPanel(b)}</div></div>`;
+    return workPage(
+      b,
+      `<nav class="detail-nav" aria-label="Work sections">${tabs.map(([id, label]) => `<a href="${path(b)}${id === "chapters" ? "" : "/" + id}" ${id === tab ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav><div class="prose detail-panel">${panel}</div>`,
+    );
   }
   function authors() {
     return `<div class="wrap inner-page">${heading("Authors", "Find the writer behind a novel or story.")}<label class="field author-search"><span>Search authors</span><input id="author-search" type="search" value="${esc(state.authorSearch)}" placeholder="Name or title"></label><div id="author-results" class="directory"></div></div>`;
@@ -343,13 +362,13 @@ function startPrologue() {
         .sort((a, b) => a.author.localeCompare(b.author))
         .map(
           (b) =>
-            `<article><a class="author-cover" href="#author/${b.authorId}" aria-label="Works by ${esc(b.author)}">${plate(b)}</a><div><p class="catalog-meta">${esc(b.genre)}</p><h2><a href="#author/${b.authorId}">${esc(b.author)}</a></h2><p>${b.bio ? esc(b.bio) : `Writes <a class="text-link" href="${path(b)}">${esc(b.title)}</a>.`}</p></div><a class="text-link" href="#author/${b.authorId}">View works</a></article>`,
+            `<article><div><p class="catalog-meta">${esc(b.genre)}</p><h2><a href="#author/${b.authorId}">${esc(b.author)}</a></h2><p>${b.bio ? esc(b.bio) : `Writes <a class="text-link" href="${path(b)}">${esc(b.title)}</a>.`}</p></div><a class="text-link" href="#author/${b.authorId}">View works</a></article>`,
         )
         .join("") || "<p>No authors match that search.</p>";
   }
   function author(b) {
     const works = allWorks().filter((item) => item.authorId === b.authorId);
-    return `<div class="wrap inner-page">${crumb([["Authors", "#authors"], [b.author]])}<header class="author-heading"><h1>${esc(b.author)}</h1><div>${b.bio ? `<p>${esc(b.bio)}</p>` : ""}${b.authorUrl ? `<a class="text-link" href="${b.authorUrl}">Writer’s website ↗</a>` : ""}</div></header><section><div class="section-heading"><h2>Novels and stories</h2></div><div class="work-list">${works.map((w) => writeListing(w, true)).join("")}</div></section></div>`;
+    return `<div class="wrap inner-page">${crumb([["Authors", "#authors"], [b.author]])}<header class="author-heading"><h1>${esc(b.author)}</h1><div>${b.bio ? `<p>${esc(b.bio)}</p>` : ""}${b.authorUrl ? `<a class="text-link" href="${b.authorUrl}">Writer’s website</a>` : ""}</div></header><section><div class="section-heading"><h2>Novels and stories</h2></div><div class="work-list">${works.map((w) => writeListing(w, true)).join("")}</div></section></div>`;
   }
   function shelf() {
     const keys = saved();
@@ -373,6 +392,7 @@ function startPrologue() {
     const parts = current();
     const [p, id, tab] = parts;
     const active = document.activeElement;
+    const previousWork = main.querySelector(".book-page");
     const activeFilter =
       !navigate && ["catalog-search", "genre-filter", "author-search"].includes(active?.id) ? active : null;
     const b = p === "author" ? allWorks().find((book) => book.authorId === id) || find(id) : find(id);
@@ -382,7 +402,7 @@ function startPrologue() {
     let title = "";
     if (p === "discover") {
       main.innerHTML = homeHtml;
-      document.querySelector("#home-works").innerHTML = homeWorks();
+      fillHome();
       document.querySelector("#home-questions").innerHTML = ed.questions(3);
       document.querySelector("#home-notes").innerHTML = ed.homeNotes();
       title = "Read and support independent writers";
@@ -468,6 +488,16 @@ function startPrologue() {
         main.focus({ preventScroll: true });
       }
     }
+    if (
+      p === "work" &&
+      b &&
+      tab === "funding" &&
+      (!previousWork || (navigate && (before[0] !== p || before[1] !== id)))
+    ) {
+      const timeline = main.querySelector(".work-timeline");
+      timeline.focus({ preventScroll: true });
+      timeline.scrollIntoView({ block: "start" });
+    }
     if (activeFilter) {
       const replacement = document.getElementById(activeFilter.id);
       replacement?.focus({ preventScroll: true });
@@ -535,7 +565,7 @@ function startPrologue() {
     currentGift = { b, attempt: null, attemptAmount: null };
     const test = b.mode === "test";
     dialog.innerHTML = `<form id="donation-form"><div class="dialog-top"><p>${test ? "Stripe test checkout" : "One-time gift"}</p><button type="button" class="icon-button" data-action="close-dialog" aria-label="Close donation form">${icon("close")}</button></div>
-    <h2 id="donation-heading">Give to ${esc(b.author)}</h2><p class="muted">${esc(b.title)}</p><label class="field"><span>Amount in US dollars</span><span class="currency-field"><span>$</span><input id="donation-amount" name="amount" type="number" required min="1" max="10000" step=".01" value="25" inputmode="decimal"></span></label>
+    <h2 id="donation-heading">Give to ${esc(b.author)}</h2><p class="muted">${esc(b.title)}</p><p class="gift-purpose">Funding goal · ${esc(funding.goal(b).label)}</p><details class="gift-budget"><summary>The writer’s budget</summary><p class="white-space">${esc(b.ask)}</p></details><label class="field"><span>Amount in US dollars</span><span class="currency-field"><span>$</span><input id="donation-amount" name="amount" type="number" required min="1" max="10000" step=".01" value="25" inputmode="decimal"></span></label>
     <div class="preset-list" role="group" aria-label="Donation amount">${[10, 25, 50, 100].map((n) => `<button type="button" data-action="amount" data-amount="${n}" aria-pressed="${n === 25}">${money(n)}</button>`).join("")}</div>
     <div id="donation-split"></div><p class="fine">Stripe processing fees come out of the writer’s share. <a class="text-link" href="./legal.html#fees" target="_blank" rel="noopener">Fees and refunds</a></p>
     <label class="check-field"><input name="consent" type="checkbox" required><span>I am 18 or older and understand this is a personal gift. It carries no financial or publishing rights. <a class="text-link" href="./legal.html#giving" target="_blank" rel="noopener">Giving terms</a></span></label>
@@ -699,7 +729,7 @@ function startPrologue() {
   void cloud.start((reason) => {
     const p = current()[0];
     if (reason === "catalog") {
-      if (p === "discover") document.querySelector("#home-works").innerHTML = homeWorks();
+      if (p === "discover") fillHome();
       else if (!dialog.open && ["work", "read", "author", "shelf", "browse", "authors"].includes(p))
         render(false);
       loadRouteContent(current());

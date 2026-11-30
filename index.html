@@ -4,19 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#131317">
-  <meta name="description" content="Read ongoing novels and short stories. Follow new chapters and help independent writers finish their drafts.">
+  <meta name="description" content="Read novels and stories in progress. Help independent writers hire an editor and prepare their work for publication.">
   <title>Prologue | Read and support independent writers</title>
   <link rel="icon" href="./assets/bookmark.svg?v=4" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/fonts/type.css?v=4">
-  <link rel="stylesheet" href="./styles.css?v=4">
-  <link rel="stylesheet" href="./edition.css?v=4">
-  <script defer src="./works.js?v=4"></script>
+  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./edition.css?v=6">
+  <script defer src="./works.js?v=6"></script>
   <script defer src="./config.js"></script>
   <script defer src="./vendor/supabase/supabase-2.119.2.js"></script>
-  <script defer src="./backend.js?v=4"></script>
-  <script defer src="./editorial.js?v=4"></script>
-  <script defer src="./desks.js?v=4"></script>
-  <script defer src="./app.js?v=4"></script>
+  <script defer src="./backend.js?v=6"></script>
+  <script defer src="./funding.js?v=6"></script>
+  <script defer src="./editorial.js?v=6"></script>
+  <script defer src="./desks.js?v=6"></script>
+  <script defer src="./app.js?v=6"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -54,12 +55,11 @@
   </header>
   <main id="main" tabindex="-1">
     <section class="opening" aria-labelledby="opening-title">
-      <img class="opening-art" src="./assets/art/writer-at-work.jpg" width="1672" height="941" fetchpriority="high" alt="Pencil marks on a manuscript beneath a writer’s hand in winter light.">
       <div class="wrap opening-inner"><div class="opening-copy">
         <h1 id="opening-title">Novels and stories<br>in progress.</h1>
-        <p>Read a chapter while the next one is being written. On Prologue, you can help a writer pay an editor or set aside time to finish a draft.</p>
+        <p>Read the opening chapters. A gift can help a writer hire an editor, revise the manuscript and publish the finished work.</p>
         <a class="button primary" href="#browse">Browse novels and stories</a>
-      </div></div>
+      </div><div id="opening-excerpt"></div></div>
     </section>
     <section class="home-works wrap" aria-labelledby="start-reading">
       <div class="section-heading"><h2 id="start-reading">Start reading</h2><a class="text-link" href="#browse">Browse all</a></div>
@@ -67,11 +67,11 @@
       <noscript><p>Read the first chapter of <a class="text-link" href="https://derinstories.com/2025/11/19/1-what-every-girl-wants/">The Void Behind on Derin Writes</a>. Enable JavaScript to browse more fiction or use your author desk.</p></noscript>
     </section>
     <section class="home-program"><div class="wrap program-grid">
-      <div><h2>Writing a novel<br>or a story?</h2><p>You can apply with your opening pages. Tell us what you’re writing and what it would cost to keep going.</p><a class="button primary" href="#writers">The author program</a></div>
+      <div><h2>Writing a novel<br>or a story?</h2><p>Apply with your opening pages and an editing budget. Tell readers who you’d like to work with and how you hope to publish.</p><a class="button primary" href="#writers">The author program</a></div>
       <dl class="program-list">
-        <div><dt>The submission</dt><dd>Opening pages, a short description and a funding plan. A pen name is welcome.</dd></div>
+        <div><dt>The submission</dt><dd>Opening pages, a short description and the cost of the edit you have in mind. A pen name is welcome.</dd></div>
         <div><dt>The editorial read</dt><dd>A Prologue reviewer reads the pages. You receive their decision and any notes in your account.</dd></div>
-        <div><dt>The public page</dt><dd>Choose when to share your first pages and add chapters as you write. Readers can give once your payout account is ready.</dd></div>
+        <div><dt>The public page</dt><dd>Share chapters, set target dates and show readers how close you are to paying for the next step.</dd></div>
       </dl>
     </div></section>
     <section class="home-notes wrap"><div class="section-heading"><h2>Field notes</h2><a class="text-link" href="#journal">All articles</a></div><div id="home-notes"></div></section>

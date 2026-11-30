@@ -6,9 +6,10 @@
   --ink: #f7f7f8;
   --muted: #bebec7;
   --line: #414149;
-  --accent: #5350db;
-  --accent-hover: #4541bd;
-  --link: #c6c5ff;
+  --accent: #405f5b;
+  --accent-hover: #4c6c66;
+  --link: #c2d6cb;
+  --focus: #aec9be;
   --sans: "DM Sans", "Helvetica Neue", Arial, sans-serif;
   --serif: Baskerville, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --reading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -23,8 +24,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 button, summary, select { cursor: pointer; }
 button { padding: 0; background: none; border: 0; }
 button:disabled { opacity: .48; cursor: default; }
-:focus-visible { outline: 2px solid #aaa7ff; outline-offset: 4px; }
-::selection { background: #cfcef4; color: #171622; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+::selection { background: #c9d8cf; color: #171c19; }
 main { min-height: 55vh; }
 main:focus { outline: none; }
 h1, h2, h3, h4, p, figure, dl, dd { margin: 0; }

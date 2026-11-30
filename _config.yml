@@ -8,4 +8,4 @@ exclude:
   - dist
   - package.json
   - pnpm-lock.yaml
-  - assets/art/illustration-notes.txt
+  - assets/art
