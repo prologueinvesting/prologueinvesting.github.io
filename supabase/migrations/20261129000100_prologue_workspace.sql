@@ -19,6 +19,15 @@ create table public.prologue_saved_books (
 create table public.prologue_reviewers (
   user_id uuid primary key references auth.users(id) on delete cascade
 );
+-- A public pen name has its own identifier. Other pen names used by the same account stay separate.
+create table public.prologue_author_profiles (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  name_key text not null,
+  unique(owner_id,name_key)
+);
+alter table public.prologue_author_profiles enable row level security;
+revoke all on public.prologue_author_profiles from public,anon,authenticated;
 create table public.prologue_applications (
   id uuid primary key,
   owner_id uuid not null references auth.users(id) on delete cascade,
@@ -53,7 +62,7 @@ create table public.prologue_application_events (
 create table public.prologue_requests (
   id uuid primary key default gen_random_uuid(),
   requester_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  topic text not null check (topic in ('Account help','Data access or correction','Deletion request','Rights or attribution','Author funding')),
+  topic text not null check (topic in ('Account help','Data access or correction','Deletion request','Rights or attribution','Payment or refund','Author funding')),
   message text not null check (char_length(btrim(message)) between 1 and 2400),
   created_at timestamptz not null default now(),
   reply text check (char_length(btrim(reply)) between 1 and 2400),
@@ -162,6 +171,10 @@ begin
   end if;
   if not coalesce(allowed,false) then raise exception 'That status change is unavailable.'; end if;
   if p_next in ('changes_requested','declined') and nullif(btrim(p_note),'') is null then raise exception 'Add a note for the writer.'; end if;
+  if p_next='published' then
+    insert into public.prologue_author_profiles(owner_id,name_key) values(entry.owner_id,lower(btrim(entry.pen_name)))
+      on conflict(owner_id,name_key) do nothing;
+  end if;
   update public.prologue_applications set status=p_next, revision=revision+1, updated_at=now(),
     published_at=case when p_next='published' then coalesce(published_at,now()) else published_at end
     where id=p_id returning * into entry;

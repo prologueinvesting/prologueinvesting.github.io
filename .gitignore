@@ -14,3 +14,12 @@ secrets/
 *.key
 *.secret
 .DS_Store
+.npmrc
+.netrc
+.pgpass
+*.env
+*.env.*
+.stripe/
+*.credentials.json
+service-account*.json
+dist/

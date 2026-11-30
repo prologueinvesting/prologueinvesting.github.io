@@ -17,6 +17,7 @@ create table public.prologue_payout_accounts (
 create table public.prologue_donations (
   id uuid primary key default gen_random_uuid(),
   attempt uuid unique not null,
+  consent_version text not null,
   receipt_token uuid not null default gen_random_uuid(),
   campaign_id uuid not null references public.prologue_applications(id),
   donor_id uuid references auth.users(id) on delete set null,
@@ -49,13 +50,15 @@ grant select,insert,update on public.prologue_payout_accounts,public.prologue_do
 
 -- Only the fields the writer agrees to publish appear here. Account IDs, emails and review notes stay private.
 create function public.prologue_public_campaigns() returns table (
-  id uuid,title text,pen_name text,bio text,genre text,stage text,purpose text,goal integer,pitch text,spending_plan text,
+  id uuid,profile_id uuid,title text,pen_name text,bio text,genre text,stage text,purpose text,goal integer,pitch text,spending_plan text,
   sample_text text,published_at timestamptz,raised_cents bigint,gifts bigint,checkout_mode text,fee_bps integer
 ) language sql stable security definer set search_path='' as $$
-  select a.id,a.title,a.pen_name,a.bio,a.genre,a.stage,a.purpose,a.amount,a.pitch,a.spending_plan,a.sample_text,a.published_at,
+  select a.id,writer.id,a.title,a.pen_name,a.bio,a.genre,a.stage,a.purpose,a.amount,a.pitch,a.spending_plan,a.sample_text,a.published_at,
     coalesce(t.cents,0)::bigint,coalesce(t.gifts,0)::bigint,
     case when p.charges_enabled and p.payouts_enabled then s.mode else 'off' end,s.fee_bps
-  from public.prologue_applications a cross join public.prologue_payment_settings s
+  from public.prologue_applications a
+  join public.prologue_author_profiles writer on writer.owner_id=a.owner_id and writer.name_key=lower(btrim(a.pen_name))
+  cross join public.prologue_payment_settings s
   left join public.prologue_payout_accounts p on p.owner_id=a.owner_id and p.live=(s.mode='live')
   left join lateral (select sum(d.amount_cents-d.refunded_cents) cents,count(*) gifts from public.prologue_donations d
     where d.campaign_id=a.id and d.live and d.status in ('paid','partly_refunded')) t on true
@@ -89,9 +92,9 @@ create policy write_own_updates on public.prologue_writer_updates for insert to 
   exists(select from public.prologue_applications a where a.id=campaign_id and a.owner_id=(select auth.uid()) and a.status='published')
 );
 create function public.prologue_my_donations() returns table (
-  id uuid,title text,pen_name text,live boolean,amount_cents integer,refunded_cents integer,status text,created_at timestamptz
+  id uuid,receipt_token uuid,title text,pen_name text,live boolean,amount_cents integer,refunded_cents integer,status text,created_at timestamptz
 ) language sql stable security definer set search_path='' as $$
-  select d.id,a.title,a.pen_name,d.live,d.amount_cents,d.refunded_cents,d.status,d.created_at
+  select d.id,d.receipt_token,a.title,a.pen_name,d.live,d.amount_cents,d.refunded_cents,d.status,d.created_at
   from public.prologue_donations d join public.prologue_applications a on a.id=d.campaign_id
   where d.donor_id=(select auth.uid()) and d.status not in ('pending','expired') order by d.created_at desc;
 $$;

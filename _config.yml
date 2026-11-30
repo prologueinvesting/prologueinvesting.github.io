@@ -1,0 +1,10 @@
+# Branch-based GitHub Pages only serves the reading room.
+exclude:
+  - README.md
+  - supabase
+  - scripts
+  - tests
+  - node_modules
+  - dist
+  - package.json
+  - pnpm-lock.yaml
