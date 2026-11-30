@@ -1,13 +1,13 @@
 "use strict";
 
-function prologueEditorial({ esc, icon, ledger, money }) {
+function prologueEditorial({ icon, ledger }) {
   const notes = [
     {
       id: "an-editors-estimate",
       kind: "Editing",
       title: "Reading an editor’s estimate",
       deck: "What a writer can learn from a quote before handing over a draft.",
-      art: "salt-orchard",
+      art: "reading-table",
       sections: [
         [
           "Start with the pages",
@@ -19,10 +19,10 @@ function prologueEditorial({ esc, icon, ledger, money }) {
         ],
         [
           "Leave time for the rewrite",
-          "In our Salt Orchard example, a developmental edit and a line edit happen in separate passes. Part of the budget covers rent while Mara works through the first set of notes. An estimate pays for someone’s time. It cannot promise an agent or a publishing contract.",
+          "A developmental edit and a line edit usually happen in separate passes. Ask how long the editor expects you to spend on revisions before the second pass begins. If it means taking time off paid work, include that time in your budget.",
         ],
       ],
-      link: ["See The Salt Orchard’s budget", "#book/salt-orchard/funding"],
+      link: ["Submission guidelines", "#writers"],
     },
     {
       id: "rent-and-writing-time",
@@ -37,7 +37,7 @@ function prologueEditorial({ esc, icon, ledger, money }) {
         ],
         [
           "Show the arithmetic",
-          "In a fictional $1,200 plan, $800 covers part of one month’s rent, $250 covers childcare on two writing days, and $150 covers train fares. A reader can see why those expenses belong together. There is no need to publish a lease, home address, or a child’s name.",
+          "Give each expense an amount and a time period. If rent is shared, use the portion you pay. If childcare falls on two writing days, say so. Leave leases, home addresses and children’s names out of the public plan.",
         ],
         [
           "Keep readers in the loop",
@@ -55,7 +55,7 @@ function prologueEditorial({ esc, icon, ledger, money }) {
       sections: [
         [
           "At checkout",
-          "The donation form names the writer, the currency and the amount. A live contribution is a one-time gift to the author. A sample campaign has a practice form and never opens a payment page.",
+          "The donation form names the writer, the currency and the amount. Prologue shows its fee before you continue to Stripe. Keep the receipt link after checkout, especially if you give without signing in.",
         ],
         [
           "On the campaign page",
@@ -77,7 +77,7 @@ function prologueEditorial({ esc, icon, ledger, money }) {
       sections: [
         [
           "The private read",
-          "A new application starts as a draft. When the writer sends it for review, the editorial team can read the sample, the budget and the request. The writer can use a pen name. Account email addresses stay out of the public directory.",
+          "A new application starts as a draft. When the writer sends it for review, the editorial team can read the excerpt, the budget and the request. The writer can use a pen name. Account email addresses stay out of the public directory.",
         ],
         [
           "The public excerpt",
@@ -85,65 +85,77 @@ function prologueEditorial({ esc, icon, ledger, money }) {
         ],
         [
           "The rest of the manuscript",
-          "The writer keeps the copyright and decides what to revise. Permission to display the chosen sample is limited to running the campaign. Before submitting a translation, illustration or collaboration, the writer needs permission from the people who hold the applicable rights.",
+          "The writer keeps the copyright and decides what to revise. Permission to display the chosen excerpt is limited to running the campaign. Before submitting a translation, illustration or collaboration, the writer needs permission from the people who hold the applicable rights.",
         ],
       ],
       link: ["Read the author terms", "./legal.html#authors"],
     },
   ];
-  function noteList(items = notes) {
-    return items
-      .map(
-        (n) =>
-          `<article><p class="genre">${n.kind}</p><h3><a href="#journal/${n.id}">${n.title}</a></h3><p>${n.deck}</p></article>`,
-      )
-      .join("");
+  const faq = [
+    [
+      "Can I help pay a writer’s rent?",
+      "Yes. A writer can ask for help with living expenses, editing, research or childcare. Their campaign describes what they expect the money to cover.",
+    ],
+    [
+      "How much reaches the writer?",
+      "Prologue receives 5% of each gift. On $50, the writer’s share is $47.50 before Stripe processing. The donation form shows the breakdown before checkout.",
+    ],
+    [
+      "Who owns the manuscript?",
+      "The author keeps the copyright and decides what to publish. A gift carries no claim on future royalties or on the book itself.",
+    ],
+    [
+      "What happens if the goal is missed?",
+      "Confirmed gifts go to the writer’s payment account as they are received. The writer can update readers if their plans change.",
+    ],
+    [
+      "How do I ask about a charge?",
+      "Send the date, amount and receipt reference through Help & contact. For an unauthorized transaction, contact your card issuer promptly.",
+    ],
+    [
+      "Can I deduct my gift?",
+      "Personal gifts to individual authors do not qualify for a US federal charitable contribution deduction.",
+    ],
+  ];
+  function questions(limit = faq.length) {
+    return `<div class="questions">${faq
+      .slice(0, limit)
+      .map(([h, p]) => `<details><summary>${h}${icon("down", "chevron")}</summary><p>${p}</p></details>`)
+      .join("")}</div>`;
+  }
+  function noteList(items, heading = "h2") {
+    const [first, ...rest] = items;
+    return `<div class="editorial-index"><article class="lead-story"><a class="story-plate" href="#journal/${first.id}" aria-label="${first.title}"><img src="./assets/art/${first.art}.webp" width="720" height="480" alt="" loading="lazy"></a><p class="catalog-meta">${first.kind}</p><${heading}><a href="#journal/${first.id}">${first.title}</a></${heading}><p>${first.deck}</p></article><div class="story-list">${rest.map((n) => `<article><p class="catalog-meta">${n.kind}</p><${heading}><a href="#journal/${n.id}">${n.title}</a></${heading}><p>${n.deck}</p></article>`).join("")}</div></div>`;
   }
   function journal(id) {
     const n = notes.find((item) => item.id === id);
     if (!n)
-      return `<div class="wrap inner-page"><header class="page-heading"><p class="overline ruled-label">Prologue journal</p><h1>Field notes</h1><p>Short guides to writing expenses, giving and the work that happens between drafts.</p></header><div class="journal-grid">${notes.map((v) => `<article><a href="#journal/${v.id}" aria-label="${v.title}"><img src="./assets/art/${v.art}.webp" alt="" width="720" height="480"></a><p class="genre">${v.kind}</p><h2><a href="#journal/${v.id}">${v.title}</a></h2><p>${v.deck}</p></article>`).join("")}</div></div>`;
-    return `<div class="wrap inner-page"><nav class="crumb"><a href="#journal">Field notes</a><span>/</span><span>${n.kind}</span></nav><article class="feature-article"><p class="overline ruled-label">${n.kind}</p><h1>${n.title}</h1><p class="article-deck">${n.deck}</p><img class="journal-plate" src="./assets/art/${n.art}.webp" alt="" width="960" height="640">${n.sections.map(([h, p]) => `<section><h2>${h}</h2><p>${p}</p></section>`).join("")}<a class="text-link" href="${n.link[1]}">${n.link[0]}</a></article></div>`;
+      return `<div class="wrap inner-page"><header class="page-heading"><h1>Field notes</h1><p>On editing, writing expenses and what it takes to finish a manuscript.</p></header>${noteList(notes)}</div>`;
+    return `<div class="wrap inner-page"><nav class="crumb" aria-label="Breadcrumb"><a href="#journal">Field notes</a><span aria-hidden="true">/</span><span>${n.kind}</span></nav><article class="feature-article"><header><h1>${n.title}</h1><p class="article-deck">${n.deck}</p></header><img class="journal-plate" src="./assets/art/${n.art}.webp" alt="" width="960" height="640">${n.sections.map(([h, p]) => `<section><h2>${h}</h2><p>${p}</p></section>`).join("")}<a class="text-link" href="${n.link[1]}">${n.link[0]}</a></article></div>`;
   }
   function how() {
-    const faq = [
-      [
-        "Can I help with a writer’s rent?",
-        "Yes. A writer can include housing, childcare, travel, research or paid editing. Read their spending plan before you give. Prologue does not hold the money in an account earmarked for individual expenses.",
-      ],
-      [
-        "What do I receive?",
-        "You receive a record of your gift. Public chapters and writer updates are available to readers. Giving creates no entitlement to a book, a share of income, repayment or rights in the manuscript.",
-      ],
-      [
-        "What if a writer misses the goal?",
-        "The goal is a planning figure. A confirmed donation goes to the writer’s payment account even if the campaign falls short. A lower total may change the writer’s plan.",
-      ],
-      [
-        "Can I get a refund?",
-        "Report a duplicate or mistaken payment with the receipt reference. Refund requests are reviewed with the recipient and processor. If you see an unauthorized card charge, contact your card issuer promptly.",
-      ],
-      [
-        "Can I deduct a donation?",
-        "Gifts here go to individual authors. They do not qualify as U.S. federal charitable deductions. Keep the receipt for your records.",
-      ],
-      [
-        "Why are some campaigns examples?",
-        "The three founding examples show how a campaign reads. A practice receipt stays on your device. Only a published author campaign with an enabled payment account can open checkout.",
-      ],
-    ];
-    return `<div class="wrap inner-page info-page"><div class="page-heading"><p class="overline ruled-label">How it works</p><h1>Giving to a writer</h1><p>A reader can cover a small part of a very ordinary bill. The writer decides what to do with that time.</p></div><div class="info-columns"><div class="process-list"><article><h2>Read the work</h2><p>Open a sample and get to know the writer. Every campaign names the person receiving the money and describes the stage their manuscript has reached.</p></article><article><h2>Read the budget</h2><p>Look at the goal, the proposed expenses and the updates. A first-time novelist may need a reader for the second draft. A poet may need train fare or a week off work.</p></article><article><h2>Choose a gift</h2><p>The form shows the total and Prologue’s 5% fee before opening checkout. The processor handles card details and pays the author through their connected account.</p></article><article><h2>Stay for the next draft</h2><p>Save a manuscript to your shelf and return to its updates. A campaign can close, a title can change, and a draft may never become a published book.</p></article></div><aside class="paper-panel"><p class="overline">A sample writer’s budget</p><h2>Two weeks at the desk</h2>${ledger(
-      [
-        ["Rent during revision", "$800"],
-        ["Childcare", "$250"],
-        ["Train fare", "$150"],
-        ["Funding goal", "$1,200"],
-      ],
-      "total-last",
-    )}<p class="fine">An illustrative budget. Each writer sets a goal and gives their own reasons.</p></aside></div><section class="questions"><h2>Reader questions</h2>${faq.map(([h, p]) => `<details><summary>${h}${icon("down", "chevron")}</summary><p>${p}</p></details>`).join("")}</section><div class="closing-links"><a class="button primary" href="#manuscripts">Explore manuscripts</a><a class="text-link" href="./legal.html#giving">Giving disclosures</a></div></div>`;
+    return `<div class="wrap inner-page"><header class="page-heading"><h1>Giving to a writer</h1><p>Read the pages, meet the writer and decide whether to help with the next part of the work.</p></header>
+      <div class="info-columns"><div class="process-list">
+        <article><h2>Start with the manuscript</h2><p>Each author campaign includes a public excerpt, a short introduction and the stage of the draft. Chapters are free to read. Bookmark a title to return to later.</p></article>
+        <article><h2>Look at the funding plan</h2><p>The writer sets a goal and names the expenses behind it. That might mean a structural edit, several train journeys to an archive, or rent during a month of revision.</p></article>
+        <article><h2>Make a gift</h2><p>On an open campaign, choose an amount and review the fee. Stripe handles checkout and credits the gift to the writer’s connected account. Keep the receipt for your records.</p></article>
+      </div><aside class="fee-panel"><h2>On a $50 gift</h2>${ledger(
+        [
+          ["Your payment", "$50.00"],
+          ["Prologue’s 5% fee", "$2.50"],
+          ["Writer before processing", "$47.50"],
+        ],
+        "total-last",
+      )}<p>Stripe’s processing fee varies by payment method and account.</p><a class="text-link" href="./legal.html#fees">Fees, payouts and refunds</a></aside></div>
+      <section class="info-faq questions-grid"><h2>Reader questions</h2>${questions()}</section></div>`;
   }
   function writers() {
-    return `<div class="wrap inner-page"><div class="writer-lead"><div><p class="overline ruled-label">The author program</p><h1>A place to start<br><em>your next draft.</em></h1><p>Apply with a chapter and a plan for what reader donations would pay for. First books and works in progress are welcome.</p><div class="actions"><a class="button primary" href="#apply">Start an application</a><a class="text-link" href="#apply/example">Try the sample form</a></div></div><img src="./assets/art/reading-table.webp" width="750" height="500" alt="An open book resting on two worn volumes."></div><div class="section-heading"><h2>From a few pages to a campaign</h2></div><div class="process-grid"><article><h3>Send a private draft</h3><p>Choose a pen name, paste a sample you have permission to share, and describe your next milestone. Name the expense and the amount you’re asking readers to help cover.</p></article><article><h3>Hear from the desk</h3><p>A reviewer reads the sample and checks the spending plan. You can follow the status in your account and revise an application if the editor has questions.</p></article><article><h3>Choose when to publish</h3><p>After approval, review the public proof and connect your payout account. You decide when the page goes public. You can pause it and post updates as the work changes.</p></article></div><div class="author-terms-note"><h2>Writing expenses count.</h2><p>An editorial estimate is useful. So is a clear account of what two weeks of rent or care would give you time to finish. Keep addresses, bank details and private family records out of your application.</p><a class="text-link" href="./legal.html#authors">Review the author terms</a></div></div>`;
+    return `<div class="writers-page"><div class="writer-opening"><div class="wrap writer-lead"><div><h1>For writers</h1><p>Share a chapter from a book in progress. Ask readers for help with the work ahead, whether it’s paying an editor or covering rent while you revise.</p><a class="button primary" href="#apply">Start an application</a></div><img src="./assets/art/evening-library.webp" alt="An open manuscript on a wooden desk under a reading lamp." width="840" height="560"></div></div>
+      <div class="wrap inner-page"><section class="guidelines"><h2>Submission guidelines</h2><div class="process-list">
+        <article><h3>Send your pages</h3><p>Include a title, a pen name, a description of the book and an excerpt of up to 25,000 characters. Submit human-written work that you own or have permission to share.</p></article>
+        <article><h3>Tell us what you need</h3><p>Set a goal in US dollars. Describe the work you plan to finish and how the money would help. Personal addresses and bank information belong outside the manuscript.</p></article>
+        <article><h3>Review the proof</h3><p>Save a private draft, then submit it to the editorial desk. After approval, you can connect a US payout account and choose when your page becomes public. Authors must be at least 18.</p></article>
+      </div></section><section class="writer-rights"><h2>You keep the copyright.</h2><div><p>Choose the excerpt readers see. You can post updates or pause your campaign as the manuscript changes.</p><a class="text-link" href="./legal.html#authors">Read the author terms</a></div></section></div></div>`;
   }
-  return { journal, how, writers, homeNotes: () => noteList(notes.slice(0, 3)), notes };
+  return { journal, how, writers, questions, homeNotes: () => noteList(notes.slice(0, 3), "h3"), notes };
 }

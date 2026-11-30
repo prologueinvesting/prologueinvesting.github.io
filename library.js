@@ -1,88 +1,69 @@
 "use strict";
 
-// Fictional campaigns demonstrate the reading room. They never go to payment checkout.
-const manuscripts = [
+// The shelf keys keep bookmarks and earlier links to these reading editions working.
+const libraryBooks = [
   {
-    id: "salt-orchard",
-    title: "The Salt Orchard",
-    author: "Mara Ellison",
-    genre: "Literary fiction",
-    art: "salt-orchard",
-    alt: "A white cottage and windblown apple trees above a blue inlet.",
-    pitch: "Two sisters inherit a failing orchard on the Maine coast. Only one of them wants to sell.",
-    synopsis: "Nora comes home for a week to clear out her mother’s farmhouse. Her sister has kept the trees alive for fifteen years, and the buyer wants an answer by Friday. As they work their way through the house, a set of old packing slips calls the farm’s ownership into question.",
-    bio: "Mara grew up on the Maine coast and spent her summers packing fruit. This is her first novel.",
-    stage: "Second draft",
-    words: 72000,
-    goal: 6000,
-    raised: 4080,
-    backers: 82,
-    reads: 1240,
-    budget: [["Developmental edit", 3600], ["Line edit", 1800], ["Rent during revision", 600]],
-    ask: "The middle of the book covers fifteen years in one summer. Mara is hiring an editor to work on the timeline before she queries agents.",
-    purpose: "Editing",
-    updates: [
-      { date: "Nov 18", title: "A second pass at the orchard scenes", body: "The harvest now runs through the whole middle section. Moving three scenes brought the sisters back into the same room much sooner." },
-      { date: "Nov 4", title: "The editorial estimate is in", body: "The budget covers a full manuscript review and a separate line edit. Both estimates are in the funding plan." }
-    ]
-  },
-  {
-    id: "night-post",
-    title: "The Night Post",
-    author: "Kit Mercer",
+    id: "the-moonstone",
+    shelfKey: "night-post",
+    authorId: "wilkie-collins",
+    title: "The Moonstone",
+    author: "Wilkie Collins",
     genre: "Mystery",
-    art: "night-post",
-    alt: "A red pillar postbox outside a warmly lit corner shop at dusk.",
-    pitch: "A night clerk finds a letter addressed to a woman who disappeared from his street fourteen years ago.",
-    synopsis: "On the last collection before Christmas, a letter turns up in the returns sack with a fresh postmark and an address that no longer exists. Ellis recognises the handwriting. He has until the morning shift to decide whether to pass it on.",
-    bio: "Kit worked the late shift at a sorting office while writing the first draft. The book takes place over a single winter night.",
-    stage: "Complete draft",
-    words: 68000,
-    goal: 4800,
-    raised: 2640,
-    backers: 56,
-    reads: 918,
-    budget: [["Rent during the writing break", 2400], ["Structural edit", 1440], ["Copyedit", 960]],
-    ask: "Kit wants to take four weeks off the night shift. Half the budget covers rent during that break. The other half pays for a structural edit and a check of the dates and postal routes.",
-    purpose: "Writing time",
-    updates: [
-      { date: "Nov 20", title: "Checking the last collection", body: "A retired postal worker read the sorting office scenes. Two small changes to the night route have made the timing of the final delivery possible." },
-      { date: "Nov 6", title: "The full draft is ready", body: "The manuscript is with its first readers. The next pass will follow each letter from the sorting bench to its destination." }
-    ]
+    year: 1868,
+    jacket: "moonstone",
+    art: "shivering-sand.jpg",
+    alt: "A strip of amber light on wet sand beneath the Yorkshire cliffs.",
+    pitch:
+      "A diamond disappears from Rachel Verinder’s bedroom. Everyone in the house has a different account of the night.",
+    synopsis:
+      "On her eighteenth birthday, Rachel inherits a yellow diamond taken from India. By the next morning it is gone. Collins hands the story from one witness to another, beginning with the house steward, Gabriel Betteredge.",
+    bio: "Wilkie Collins (1824 to 1889) was an English novelist and playwright. The Moonstone appeared in Charles Dickens’s journal All the Year Round in 1868.",
+    authorSource: "https://www.open.ac.uk/library/digital-archive/person/per%3ASLP030",
+    authorSourceLabel: "The Open University archive",
+    editionSource: "https://www.english.ox.ac.uk/node/2964096",
+    editionSourceLabel: "Oxford Faculty of English",
   },
   {
-    id: "glasshouse-ledger",
-    title: "The Glasshouse Ledger",
-    author: "Iris Bell",
-    genre: "Historical fiction",
-    art: "glasshouse-ledger",
-    alt: "An old glasshouse with green iron ribs, ferns and terracotta pots.",
-    pitch: "In 1893, a gardener’s apprentice starts keeping a second set of records at a private botanical garden.",
-    synopsis: "Ada can name every specimen in the north house, but her name appears nowhere in its records. When a collector arrives to take credit for a rare flowering, she begins to write down who really brought each plant through the winter.",
-    bio: "Iris volunteers in a community greenhouse and collects old nursery catalogues. A pencilled name in the margin of one became the starting point for Ada.",
-    stage: "Third draft",
-    words: 84000,
-    goal: 8000,
-    raised: 6560,
-    backers: 108,
-    reads: 1684,
-    budget: [["Manuscript edit", 4900], ["Historical fact-check", 2300], ["Archive visits", 800]],
-    ask: "Iris is commissioning a manuscript edit and a historian’s read of the glasshouse records, including the plant names in use in the 1890s.",
-    purpose: "Research",
-    updates: [
-      { date: "Nov 15", title: "A correction in the plant register", body: "A nursery catalogue from 1891 settled the name of the orchid in chapter four. The manuscript and its notes now use the period spelling." },
-      { date: "Oct 30", title: "Two readers for the next draft", body: "An editor will read for structure. A garden historian will check the growing calendar and the deliveries mentioned in Ada’s register." }
-    ]
-  }
+    id: "the-country-of-the-pointed-firs",
+    shelfKey: "salt-orchard",
+    authorId: "sarah-orne-jewett",
+    title: "The Country of the Pointed Firs",
+    author: "Sarah Orne Jewett",
+    genre: "Literary fiction",
+    year: 1896,
+    jacket: "firs",
+    art: "salt-orchard.webp",
+    alt: "Windblown trees and a white cottage above a blue Maine inlet.",
+    pitch:
+      "A writer returns to a fishing village on the Maine coast and takes a room with the local herbalist, Mrs. Todd.",
+    synopsis:
+      "The narrator comes to Dunnet Landing for a summer of work. Through visits to isolated islands, an old sea captain and Mrs. Todd’s family, the village gradually lets her into its life. The book first appeared in four Atlantic Monthly installments.",
+    bio: "Sarah Orne Jewett (1849 to 1909) wrote about the towns and coastal communities of Maine. She worked in her family’s house in South Berwick, now a museum.",
+    authorSource:
+      "https://www.historicnewengland.org/property/sarah-orne-jewett-house-museum-and-visitor-center/",
+    authorSourceLabel: "Sarah Orne Jewett House Museum",
+    editionSource: "https://www.loc.gov/item/07009931/",
+    editionSourceLabel: "Library of Congress first edition",
+  },
+  {
+    id: "the-secret-garden",
+    shelfKey: "glasshouse-ledger",
+    authorId: "frances-hodgson-burnett",
+    title: "The Secret Garden",
+    author: "Frances Hodgson Burnett",
+    genre: "Children’s fiction",
+    year: 1911,
+    jacket: "garden",
+    art: "glasshouse-ledger.webp",
+    alt: "A watercolor of lush plants behind the old iron ribs of a glasshouse.",
+    pitch:
+      "In the grounds of her uncle’s Yorkshire house, Mary Lennox finds the key to a garden that has been locked for years.",
+    synopsis:
+      "After her parents die in India, Mary is sent to live at Misselthwaite Manor. A robin leads her to a hidden door. She and two other children begin tending the garden beyond it. The story began running in The American Magazine in 1910.",
+    bio: "Frances Hodgson Burnett (1849 to 1924) wrote novels for children and adults. Her papers at the New York Public Library include four of her manuscripts.",
+    authorSource: "https://archives.nypl.org/mss/433",
+    authorSourceLabel: "New York Public Library archive",
+    editionSource: "https://www.loc.gov/resource/rbc.2002juv21580/",
+    editionSourceLabel: "Library of Congress first edition",
+  },
 ];
-
-const exampleDraft = {
-  title: "The Winter Ferry",
-  author: "Robin Vale",
-  genre: "Literary fiction",
-  pitch: "A ferry pilot makes one last crossing before the river freezes. The passenger she picks up has been missing for a year.",
-  budget: 5000,
-  plan: "A developmental edit of the full draft and a copyedit of the opening three chapters.",
-  purpose: "Editing",
-  chapter: ""
-};

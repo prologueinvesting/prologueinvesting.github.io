@@ -13,7 +13,7 @@ function createPrologueBackend(config) {
     ready: false,
     busy: false,
     error: "",
-    catalogError: "",
+    catalogStatus: "loading",
     authError: "",
     saved: [],
     applications: [],
@@ -28,9 +28,10 @@ function createPrologueBackend(config) {
   let notify = () => {};
   let sessionKnown = false;
 
+  const missingWorkspace = (error) => ["PGRST202", "PGRST205", "42P01", "42883"].includes(error?.code);
   function errorText(error) {
-    if (["PGRST202", "PGRST205", "42P01", "42883"].includes(error?.code))
-      return "The project is connected, but its workspace tables are unavailable. The database migration must be applied before this can be saved.";
+    if (missingWorkspace(error))
+      return "This part of Prologue is temporarily unavailable. Please try again later.";
     if (error?.code === "23514") return "Check the field lengths and requested amount, then try again.";
     if (error?.code === "PGRST116") return "That record is unavailable to this account.";
     if (error?.status === 429) return "Too many requests. Please wait a little before trying again.";
@@ -173,9 +174,14 @@ function createPrologueBackend(config) {
           client.from("prologue_payment_settings").select("mode,fee_bps").eq("singleton", true).single(),
         ),
       ]);
-      Object.assign(state, { campaigns, mode: settings.mode, feeBps: settings.fee_bps, catalogError: "" });
+      Object.assign(state, {
+        campaigns,
+        mode: settings.mode,
+        feeBps: settings.fee_bps,
+        catalogStatus: "ready",
+      });
     } catch (error) {
-      state.catalogError = errorText(error);
+      state.catalogStatus = !state.campaigns.length && missingWorkspace(error) ? "unopened" : "unavailable";
     }
   }
   async function signIn(email, join, next) {

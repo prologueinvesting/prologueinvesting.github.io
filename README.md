@@ -1,6 +1,6 @@
 # Prologue
 
-A reading room for manuscripts in progress. Readers can read a chapter, follow a writer and give toward expenses such as editing, research or rent. Prologue receives 5% of each completed gift. An author publishes their own campaign after editorial approval.
+A reading room for manuscripts in progress. Readers can read a chapter, bookmark a manuscript and give toward expenses such as editing, research or rent. Prologue receives 5% of each completed gift. An author publishes their own campaign after editorial approval.
 
 ## Local preview
 
@@ -13,7 +13,7 @@ pnpm run check:public
 pnpm run preview
 ```
 
-Open [the local reading room](http://127.0.0.1:8396/). The three sample campaigns and the sample writer application also work by opening `index.html` from disk. Account features use HTTP or HTTPS. The sample writer desk lets you try an editorial decision and publication preview in the same tab. Example gifts stay in the browser and do not call a payment service.
+Open [the local reading room](http://127.0.0.1:8396/). The public-domain reading room also works by opening `index.html` from disk. Account and donation features use HTTP or HTTPS. Published author campaigns appear in the collection as they become available.
 
 `pnpm run build` copies the public frontend to `dist/` using an explicit file list. Upload that directory to a static host. The browser does not need a bundler. Fonts and the Supabase JS client are self-hosted.
 
@@ -23,7 +23,7 @@ Open [the local reading room](http://127.0.0.1:8396/). The three sample campaign
 
 Keep actual Stripe keys, webhook signing secrets, Supabase personal access tokens, service-role keys, database passwords and SMTP credentials in their respective dashboards or your OS credential store. Local secret files belong outside this project. The ignore file covers nested environment files, CLI state, common key files and generated build output. The static build includes only its listed public files. The GitHub Pages branch configuration excludes development and backend directories. Run `pnpm run check:public` before committing to scan Git-visible files for recognizable private keys and accidentally tracked ignored files.
 
-GitHub Pages can host the reading-room demo from the public repository. Use a production host that permits a fee-earning donation platform for real checkouts. Keep the repository public if desired. [GitHub Pages usage limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+GitHub Pages can host the reading room from the public repository. Use a production host that permits a fee-earning donation platform for real checkouts. Keep the repository public if desired. [GitHub Pages usage limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
 ## Connect the hosted database
 
@@ -38,7 +38,7 @@ supabase functions deploy prologue-payments --project-ref tugngfjgkomvtvabrikj
 supabase functions deploy prologue-stripe-events --project-ref tugngfjgkomvtvabrikj
 ```
 
-Both migrations are transactional and create Prologue-specific objects. The second migration starts payment mode at `off`. The public campaign query exposes only fields approved for publication. Account email, application history, processor account IDs and private receipt tokens stay out of the catalog.
+The migrations are transactional. The payments migration starts payment mode at `off`. The library migration updates edition titles while preserving bookmarks. The public campaign query exposes only fields approved for publication. Account email, application history, processor account IDs and private receipt tokens stay out of the catalog.
 
 In Supabase Authentication, enable email sign-in, set the Site URL and allow the exact frontend callback addresses you serve, including any path. For a local preview allow `http://127.0.0.1:8396/` and, if used, `http://127.0.0.1:8396/index.html`. Prologue sends a PKCE magic link. Open it in the same browser that requested it. Configure a sender and custom SMTP for public accounts. Supabase’s default sender only delivers to project team addresses. [Email authentication](https://supabase.com/docs/guides/auth/auth-email-passwordless) and [SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp).
 
@@ -51,7 +51,7 @@ The integration uses US Standard connected accounts, direct charges, hosted Stri
 1. Enable Connect in the platform’s Stripe account. Start in a Stripe sandbox. Use a separate Supabase project for ongoing testing when operating a live platform so each has its own Stripe keys and event destination.
 2. In Stripe Workbench create a webhook event destination for **connected accounts** with snapshot events. Use `https://tugngfjgkomvtvabrikj.supabase.co/functions/v1/prologue-stripe-events` for this project. Subscribe to `account.updated`, `account.application.deauthorized`, `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `payment_intent.succeeded`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.updated`, `charge.dispute.closed`, `charge.dispute.funds_reinstated` and `charge.dispute.funds_withdrawn`. [Connect webhooks](https://docs.stripe.com/connect/webhooks).
 3. In Supabase **Edge Functions → Secrets**, enter `STRIPE_SECRET_KEY` for the platform account, `STRIPE_WEBHOOK_SECRET` for that destination and `PROLOGUE_SITE_URL` for the canonical frontend URL, including any subdirectory. Use HTTPS in production. Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` inside hosted functions. The browser only visits the URL returned by hosted Checkout. [Supabase function secrets](https://supabase.com/docs/guides/functions/secrets).
-4. Set the mode in the dashboard SQL editor. The account and Stripe key must match that mode. Fictional campaigns always stay in practice mode.
+4. Set the mode in the dashboard SQL editor. The account and Stripe key must match that mode. Library editions never open checkout.
 
 ```sql
 update public.prologue_payment_settings set mode = 'test' where singleton;
@@ -66,7 +66,7 @@ For a refund, look up the receipt reference in the private dashboard and verify 
 
 ## Operator details
 
-The legal page is a US draft for the operator Prologue. Confirm the public support email, state-specific notices, privacy-request process and refund practice before accepting real gifts. Set the address in `config.js` to add email contact to the help desk. The current site provides signed-in private correspondence. The sample chapter reader credits the public-domain editions it uses.
+The legal page is a US draft for the operator Prologue. Confirm the public support email, state-specific notices, privacy-request process and refund policy before accepting real gifts. Set the address in `config.js` to add email contact to the help desk. The current site provides signed-in private correspondence. The chapter reader credits the public-domain editions it uses.
 
 ## Verification
 

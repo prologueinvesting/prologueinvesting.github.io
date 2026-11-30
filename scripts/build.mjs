@@ -21,6 +21,8 @@ const files = [
   "assets/fonts/DM-Sans-OFL.txt",
   "assets/fonts/Instrument-Serif-OFL.txt",
   "assets/art/evening-library.webp",
+  "assets/art/writer-at-work.jpg",
+  "assets/art/shivering-sand.jpg",
   "assets/art/reading-table.webp",
   "assets/art/salt-orchard.webp",
   "assets/art/night-post.webp",

@@ -1,6 +1,6 @@
 "use strict";
 
-function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render, legacyDraft }) {
+function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render }) {
   const s = cloud.state,
     statuses = {
       draft: "Private draft",
@@ -47,7 +47,7 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render,
       ? `<div class="service-note" role="status">${esc(s.error)} <button class="text-link" data-work="retry">Retry connection</button></div>`
       : "";
   const top = (label, title, intro = "") =>
-    `<header class="page-heading"><p class="overline ruled-label">${esc(label)}</p><h1>${esc(title)}</h1>${intro ? `<p>${esc(intro)}</p>` : ""}</header>`;
+    `<header class="page-heading">${Object.values(statuses).includes(label) || label.includes("receipt") ? `<p class="workspace-context">${esc(label)}</p>` : ""}<h1>${esc(title)}</h1>${intro ? `<p>${esc(intro)}</p>` : ""}</header>`;
   const layout = (body) => `<div class="wrap inner-page workspace">${body}</div>`;
   const options = (items, selected) =>
     items.map((v) => `<option ${v === selected ? "selected" : ""}>${esc(v)}</option>`).join("");
@@ -58,7 +58,7 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render,
   function clearSession() {
     if (sessionId === s.user?.id) return;
     sessionId = s.user?.id;
-    for (const key of edits.keys()) if (key !== "example") edits.delete(key);
+    edits.clear();
     history.clear();
     review = { applications: [], requests: [] };
     reviewing = null;
@@ -69,12 +69,8 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render,
     const mode = join ? "Join Prologue" : "Sign in";
     if (!s.available)
       return layout(
-        top(
-          "Private workspace",
-          mode,
-          "Open Prologue over HTTP or HTTPS to use an account. You can read the sample manuscripts from this file.",
-        ) +
-          `<div class="actions"><a class="button primary" href="http://127.0.0.1:8396/#${next}">Open local web preview</a><a class="text-link" href="#apply/example">Try the sample form</a></div>`,
+        top("Private workspace", mode, "Use the online reading room to sign in and access your account.") +
+          `<div class="actions"><a class="button primary" href="http://127.0.0.1:8396/#${next}">Open the reading room</a><a class="text-link" href="#manuscripts">Browse the collection</a></div>`,
       );
     return layout(
       `<div class="auth-sheet">${top("Member account", mode, join ? "Use your email to save manuscripts or apply as a writer." : "Enter your email and we’ll send a single-use sign-in link.")}${s.authError ? `<p class="service-note">${esc(s.authError)}</p>` : ""}<form data-work-form="auth" data-next="${esc(next)}" data-join="${join}"><label class="field"><span>Email address</span><input type="email" name="email" required autocomplete="email" maxlength="254"></label>${join ? '<label class="check-field"><input type="checkbox" required><span>I am 18 or older, agree to the <a class="text-link" target="_blank" rel="noopener" href="./legal.html#terms">terms of use</a>, and have read the <a class="text-link" target="_blank" rel="noopener" href="./legal.html#privacy">privacy notice</a>.</span></label>' : ""}<button class="button primary" type="submit">Email me a link</button>${formNote()}</form><p class="fine">Open the email link in this browser to finish signing in.</p><a class="text-link" href="#account/${join ? "sign-in" : "join"}/${esc(next)}">${join ? "Already have an account? Sign in" : "New here? Create an account"}</a></div>`,
@@ -98,28 +94,10 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render,
     const key = id || "new";
     if (edits.has(key)) return edits.get(key);
     const row = s.applications.find((a) => a.id === id);
-    let fields = { ...blank };
+    const fields = { ...blank };
     if (row) for (const k of Object.keys(blank)) fields[k] = row[k] ?? "";
-    if (id === "example") {
-      const d = legacyDraft();
-      fields = {
-        title: d.title,
-        pen_name: d.author,
-        bio: "",
-        genre: d.genre,
-        stage: "Working draft",
-        purpose: "Editing",
-        amount: d.budget,
-        pitch: d.pitch,
-        spending_plan: d.plan,
-        sample_text:
-          d.chapter ||
-          readingSamples["salt-orchard"].parts[0].paragraphs[0] +
-            "\n\nPractice excerpt from The Country of the Pointed Firs by Sarah Orne Jewett (public domain).",
-      };
-    }
     const m = {
-      id: row?.id || (id === "example" ? "example" : newId()),
+      id: row?.id || newId(),
       revision: row?.revision || 0,
       fields,
       dirty: false,
@@ -129,18 +107,17 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render,
   }
   function fieldsForm(id) {
     const m = model(id),
-      d = m.fields,
-      example = id === "example";
+      d = m.fields;
     return `<div class="writer-layout"><form data-work-form="application" data-id="${esc(id)}">
       <fieldset><legend>The manuscript</legend><div class="field-pair"><label class="field"><span>Working title</span><input name="title" maxlength="120" value="${esc(d.title)}"></label><label class="field"><span>Public pen name</span><input name="pen_name" maxlength="90" value="${esc(d.pen_name)}"></label></div>
-      <div class="field-pair"><label class="field"><span>Genre</span><input name="genre" maxlength="80" value="${esc(d.genre)}" placeholder="e.g. Literary fiction"></label><label class="field"><span>Draft stage</span>${select("stage", stages, d.stage)}</label></div>
+      <div class="field-pair"><label class="field"><span>Genre</span><input name="genre" maxlength="80" value="${esc(d.genre)}"></label><label class="field"><span>Draft stage</span>${select("stage", stages, d.stage)}</label></div>
       <label class="field"><span>Short author bio <small>Optional</small></span><textarea name="bio" maxlength="700" rows="2">${esc(d.bio)}</textarea></label><label class="field"><span>About the book</span><textarea name="pitch" maxlength="1800" rows="3">${esc(d.pitch)}</textarea></label>
       <label class="field"><span>Chapter excerpt</span><textarea name="sample_text" maxlength="25000" rows="6" placeholder="Paste the pages you would like readers to see.">${esc(d.sample_text)}</textarea></label></fieldset>
       <fieldset><legend>The request</legend><div class="field-pair"><label class="field"><span>Goal in US dollars</span><input name="amount" type="number" min="1" max="1000000" step="1" value="${esc(d.amount)}"></label><label class="field"><span>Main expense</span>${select("purpose", purposes, d.purpose)}</label></div>
       <label class="field"><span>What would donations pay for?</span><textarea name="spending_plan" maxlength="2400" rows="4">${esc(d.spending_plan)}</textarea></label><p class="fine">Rent, care, research, and editing can all go in the plan. Leave out personal addresses and bank details.</p></fieldset>
-      ${example ? "" : `<label class="check-field"><input type="checkbox" name="consent"><span>I am 18 or older, wrote this work or hold the necessary permissions, and authorize private review under the <a class="text-link" href="./legal.html#authors" target="_blank" rel="noopener">author terms</a>. I decide separately whether to publish.</span></label>`}
-      <div class="actions">${example ? '<button class="button primary" type="submit" value="preview">Preview sample campaign</button>' : '<button class="button secondary" type="submit" value="save">Save private draft</button><button class="button primary" type="submit" value="submit">Submit for review</button>'}</div>${formNote()}</form>
-      <aside class="campaign-proof"><p class="overline">${example ? "Sample campaign" : "Private proof"}</p><div class="proof-rule"></div><p class="genre" data-proof="genre">${esc(d.genre || "Manuscript")}</p><h2 data-proof="title">${esc(d.title || "Untitled manuscript")}</h2><p class="author-line">by <span data-proof="pen_name">${esc(d.pen_name || "the writer")}</span></p><p class="proof-pitch" data-proof="pitch">${esc(d.pitch || "Your description appears here.")}</p><dl class="ledger"><div><dt>Funding goal</dt><dd data-proof="amount">${money(Number(d.amount) || 0)}</dd></div><div><dt>Main expense</dt><dd data-proof="purpose">${esc(d.purpose)}</dd></div></dl><p class="fine">${example ? "Practice form. No application is sent." : "Only submitted applications reach the editorial desk."}</p></aside></div>`;
+      <label class="check-field"><input type="checkbox" name="consent"><span>I am 18 or older, wrote this work or hold the necessary permissions, and authorize private review under the <a class="text-link" href="./legal.html#authors" target="_blank" rel="noopener">author terms</a>. I decide separately whether to publish.</span></label>
+      <div class="actions"><button class="button secondary" type="submit" value="save">Save private draft</button><button class="button primary" type="submit" value="submit">Submit for review</button></div>${formNote()}</form>
+      <aside class="campaign-proof"><p class="overline">Private proof</p><div class="proof-rule"></div><p class="genre" data-proof="genre">${esc(d.genre || "Manuscript")}</p><h2 data-proof="title">${esc(d.title || "Untitled manuscript")}</h2><p class="author-line">by <span data-proof="pen_name">${esc(d.pen_name || "the writer")}</span></p><p class="proof-pitch" data-proof="pitch">${esc(d.pitch || "Your description appears here.")}</p><dl class="ledger"><div><dt>Funding goal</dt><dd data-proof="amount">${money(Number(d.amount) || 0)}</dd></div><div><dt>Main expense</dt><dd data-proof="purpose">${esc(d.purpose)}</dd></div></dl><p class="fine">Only submitted applications reach the editorial desk.</p></aside></div>`;
   }
   function proof(d) {
     return `<article class="proof-sheet"><p class="genre">${esc(d.genre)} · ${esc(d.stage)}</p><h2>${esc(d.title || "Untitled manuscript")}</h2><p class="author-line">by ${esc(d.pen_name || "the writer")}</p><p class="white-space">${esc(d.pitch)}</p>${d.bio ? `<h3>About the author</h3><p>${esc(d.bio)}</p>` : ""}<h3>Funding plan</h3><p>${money(Number(d.amount) || 0)} for ${esc(d.purpose.toLowerCase())}</p><p class="white-space">${esc(d.spending_plan)}</p><h3>Public excerpt</h3><p class="white-space reading-excerpt">${esc(d.sample_text || "A chapter excerpt will appear here.")}</p></article>`;
@@ -149,67 +126,23 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render,
     const rows = history.get(id) || [];
     return `<section class="desk-section" data-application-history><h2>Application history</h2>${rows.length ? `<div class="record-list">${rows.map((e) => `<article><div><p class="genre">${date(e.happened_at)}</p><h3>${esc(status(e.status))}</h3>${e.note ? `<p>${esc(e.note)}</p>` : ""}</div></article>`).join("")}</div>` : `<p class="muted">${loading ? "Loading history…" : esc(loadMessage || "Status changes and editorial notes appear here.")}</p>`}</section>`;
   }
-  let practiceNote = "";
-  function sampleDesk(step) {
-    const draft = model("example").fields;
-    if (step === "preview")
-      return layout(
-        top("Practice form", "Campaign proof") +
-          proof(draft) +
-          '<div class="closing-links"><a class="button primary" href="#apply/example/review">Try the editorial review</a><a class="text-link" href="#apply/example">Edit sample</a></div>',
-      );
-    if (step === "review")
-      return layout(
-        top(
-          "Practice review",
-          "At the editorial desk",
-          "Read the spending plan and leave a note for the writer. This example stays in this tab.",
-        ) +
-          `<div class="writer-layout">${proof(draft)}<form class="paper-panel" data-work-form="sample-review"><p class="overline">Editorial decision</p><h2>Reply to the writer</h2><label class="field"><span>Editorial note</span><textarea name="note" rows="4" maxlength="2400" placeholder="What would you like the writer to know?">${esc(practiceNote)}</textarea></label><div class="closing-links">${action("Approve sample", "approve", "primary")}${action("Request a revision", "revise")}</div>${formNote()}</form></div>`,
-      );
-    if (step === "approved")
-      return layout(
-        top(
-          "Practice author desk",
-          "Your sample was approved",
-          "In a real campaign, the writer chooses when the excerpt and spending plan become public.",
-        ) +
-          `<div class="proof-sheet"><p class="genre">Note from the desk</p><h2>${esc(draft.title || "Untitled manuscript")}</h2><p class="white-space">${esc(practiceNote || "The manuscript and funding plan are ready for your final read.")}</p></div><form class="sample-permission" data-work-form="sample-publish"><label class="check-field"><input type="checkbox" required><span>I’ve checked the pen name, excerpt and budget in this sample.</span></label><button class="button primary">Preview the published page</button></form>`,
-      );
-    return layout(
-      top(
-        "Published page preview",
-        draft.title || "Untitled manuscript",
-        "Only you can see this practice copy.",
-      ) +
-        `<div class="detail-columns">${proof(draft)}<aside class="funding-box"><p class="overline">Sample funding plan</p><h2>${money(Number(draft.amount) || 0)} goal</h2><p>${esc(draft.pen_name || "The writer")} is seeking help with ${esc(draft.purpose.toLowerCase())}.</p><p class="inline-note">Try a practice gift on one of the example campaigns.</p><a class="button secondary full" href="#book/salt-orchard/funding">Open a sample donation campaign</a></aside></div><div class="closing-links"><a class="button primary" href="#apply/new">Start a real application</a><a class="text-link" href="#apply/example">Return to the sample form</a></div>`,
-    );
-  }
-  function application(id = "new", sub) {
-    if (id !== "example" && !s.user) return gate("apply", true);
-    if (id === "example" && ["preview", "review", "approved", "published"].includes(sub))
-      return sampleDesk(sub);
+  function application(id = "new") {
+    if (!s.user) return gate("apply", true);
     const a = s.applications.find((b) => b.id === id);
-    if (!["new", "example"].includes(id) && !a)
+    if (id !== "new" && !a)
       return layout(
         top("Writer’s desk", s.busy ? "Loading application" : "Application unavailable") +
           errorBox() +
           '<a class="text-link" href="#account">Back to your desk</a>',
       );
     const editable = !a || ["draft", "changes_requested"].includes(a.status);
-    const title = id === "example" ? "Try a campaign" : a?.title || "A new campaign";
-    const intro =
-      id === "example"
-        ? "Edit this fictional example to see what readers would see."
-        : editable
-          ? "Save a draft at any point. The review copy stays private until you approve publication."
-          : "Read your proof, check its status and see the latest note from the editorial desk.";
+    const title = a?.title || "A new manuscript";
+    const intro = editable
+      ? "Save your draft as you work. You choose when the approved pages go public."
+      : "Read the editorial notes and manage publication.";
     return layout(
-      top(a ? status(a.status) : "The writer’s desk", title, intro) +
-        (id !== "example" ? errorBox() : "") +
-        (id === "example" && practiceNote
-          ? `<p class="service-note"><strong>Sample editorial note</strong><br>${esc(practiceNote)}</p>`
-          : "") +
+      top(a ? status(a.status) : "Author application", title, intro) +
+        errorBox() +
         (editable ? fieldsForm(id) : proof(a)) +
         (a
           ? `<section class="desk-section"><h2>Campaign controls</h2><form data-work-form="status" data-id="${a.id}"><div class="actions">
@@ -388,20 +321,9 @@ function prologueWorkspaces({ cloud, esc, icon, money, ledger, announce, render,
       if (name === "auth") {
         await cloud.signIn(val("email"), form.dataset.join === "true", form.dataset.next);
         message(form, "Check your email for the link. Use this browser to open it.");
-      } else if (name === "sample-review") {
-        if (operation === "revise" && !val("note"))
-          throw new Error("Add a note so the writer knows what to revise.");
-        practiceNote = val("note");
-        location.hash = operation === "revise" ? "#apply/example" : "#apply/example/approved";
-      } else if (name === "sample-publish") {
-        location.hash = "#apply/example/published";
       } else if (name === "application") {
         const m = model(id);
         for (const k of Object.keys(blank)) m.fields[k] = val(k);
-        if (id === "example") {
-          location.hash = "#apply/example/preview";
-          return;
-        }
         const send = operation === "submit";
         if (send && (!f.has("consent") || Object.keys(blank).some((k) => k !== "bio" && !m.fields[k])))
           throw new Error("Complete each field and confirm the author terms before submitting.");
