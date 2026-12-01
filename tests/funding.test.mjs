@@ -79,8 +79,22 @@ test("money does not imply editing or publication and private targets are option
     /Target Feb 1, 2027/,
   );
   assert.match(view.timeline({ ...full, timelineStage: "released" }), />Published</);
-  const linked = { site: "Writer’s site" };
-  assert.doesNotMatch(view.timeline(linked), /aria-current|Invalid Date/);
-  assert.doesNotMatch(view.panel(linked), /data-action="donate"|\$0/);
+  const manuscript = { chapters: [{}] };
+  assert.doesNotMatch(view.timeline(manuscript), /Invalid Date/);
+  assert.doesNotMatch(view.panel(manuscript), /data-action="donate"|\$0/);
   assert.doesNotMatch(view.panel({ ...novel, raisedCents: 0, chapters: [{}] }), /data-action="donate"/);
+});
+
+test("the built-in stories identify their origin and accept no gifts", () => {
+  const catalog = readFileSync(new URL("../works.js", import.meta.url), "utf8");
+  const works = runInNewContext(catalog + "\nprologueFiction");
+  assert.ok(works.length);
+  for (const work of works) {
+    assert.equal(work.author, "Prologue");
+    assert.equal(work.credit, "AI-written fiction");
+    assert.ok(work.chapters.length && work.chapters.every((chapter) => chapter.body.trim()));
+    assert.doesNotMatch(JSON.stringify(work), /https?:\/\//);
+    assert.match(view.panel(work), /accepts no gifts/);
+    assert.doesNotMatch(view.panel(work), /data-action="donate"/);
+  }
 });

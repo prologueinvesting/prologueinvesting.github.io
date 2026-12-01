@@ -62,7 +62,7 @@ function fixture(changes = {}) {
         if (url.searchParams.has("owner_id")) return ok(state.approved ? [{ id: campaign }] : []);
         return ok(
           state.published
-            ? [{ id: campaign, owner_id: author, title: "North Window", pen_name: "Ada Lane" }]
+            ? [{ id: campaign, owner_id: author, title: "North Window", pen_name: "Proof Desk" }]
             : [],
         );
       }

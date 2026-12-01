@@ -66,8 +66,7 @@ grant execute on function public.prologue_browse_works() to anon,authenticated;
 alter table public.prologue_sample_titles add column listed boolean not null default true;
 update public.prologue_sample_titles set listed=false where slug in ('salt-orchard','night-post','glasshouse-ledger');
 insert into public.prologue_sample_titles(slug,title) values
-  ('the-half-past-ferry','The Half-Past Ferry'),('a-lemon-tree-for-ruth','A Lemon Tree for Ruth'),
-  ('the-void-behind','The Void Behind'),('the-bloodmaiden','The Bloodmaiden'),('once-upon-a-time','Once Upon A Time');
+  ('the-half-past-ferry','The Half-Past Ferry'),('a-lemon-tree-for-ruth','A Lemon Tree for Ruth');
 alter policy sample_catalog on public.prologue_sample_titles using(listed);
 create or replace function public.prologue_can_save_book(slug text) returns boolean
 language sql stable security definer set search_path='' as $$

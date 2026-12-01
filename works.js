@@ -1,11 +1,9 @@
 "use strict";
 
-// Original fiction published under the Prologue imprint. Chapter IDs are permanent reader links.
+// Fiction generated for this site. Chapter IDs are permanent reader links.
 const prologueFiction = [
   {
     id: "the-half-past-ferry",
-    authorId: "prologue",
-    author: "Prologue",
     title: "The Half-Past Ferry",
     form: "Novel",
     genre: "Mystery",
@@ -93,8 +91,6 @@ Out at the landing the ferry bell rang twice, and then twice again. Two doubles 
   },
   {
     id: "a-lemon-tree-for-ruth",
-    authorId: "prologue",
-    author: "Prologue",
     title: "A Lemon Tree for Ruth",
     form: "Story",
     genre: "Literary fiction",
@@ -147,59 +143,11 @@ From the pocket of her good dress Ruth produced a yellow dressmaker’s tape. �
       },
     ],
   },
-];
-
-// Reading links go to the writer's published text. Only author-submitted Prologue works have checkout.
-const readingLinks = [
-  {
-    id: "the-void-behind",
-    authorId: "derin-edala",
-    title: "The Void Behind",
-    author: "Derin Edala",
-    form: "Novel",
-    genre: "Science fiction",
-    stage: "Serial in progress",
-    pitch:
-      "The fleet is about to settle another star system. Taya has found a pattern in the silence from the colonies it left behind.",
-    site: "Derin Writes",
-    firstLabel: "Chapter one",
-    firstTitle: "What Every Girl Wants",
-    firstUrl: "https://derinstories.com/2025/11/19/1-what-every-girl-wants/",
-    indexUrl: "https://derinstories.com/the-void-behind/",
-    authorUrl: "https://derinstories.com/",
-  },
-  {
-    id: "the-bloodmaiden",
-    authorId: "jim-zoetewey",
-    title: "The Bloodmaiden",
-    author: "Jim Zoetewey",
-    form: "Novel",
-    genre: "Fantasy",
-    stage: "Serial in progress",
-    pitch:
-      "Princess Amelia travels home after six years in exile. She still carries the inherited power that made her family send her away.",
-    site: "In My Daydreams",
-    firstLabel: "Chapter one",
-    firstTitle: "Princess Amelia: Part 1",
-    firstUrl: "https://inmydaydreams.com/archives/11517",
-    indexUrl: "https://inmydaydreams.com/archives/category/the-bloodmaiden-series",
-    authorUrl: "https://inmydaydreams.com/about/the-author",
-  },
-  {
-    id: "once-upon-a-time",
-    authorId: "matt-gemmell",
-    title: "Once Upon A Time",
-    author: "Matt Gemmell",
-    form: "Story",
-    genre: "Speculative fiction",
-    stage: "Weekly series",
-    pitch:
-      "Gemmell writes a new short story each week. The series moves between science fiction, horror and the supernatural. Begin with “Nine Mile Burn.”",
-    site: "Matt Gemmell’s site",
-    firstLabel: "First story",
-    firstTitle: "Nine Mile Burn",
-    firstUrl: "https://mattgemmell.com/books/once-upon-a-time/stories/nine-mile-burn/",
-    indexUrl: "https://mattgemmell.com/books/once-upon-a-time/stories/",
-    authorUrl: "https://mattgemmell.com/about/",
-  },
-];
+].map((work) => ({
+  ...work,
+  author: "Prologue",
+  authorId: "prologue",
+  credit: "AI-written fiction",
+  bio: "These stories were written with AI for Prologue.",
+  chapterCount: work.chapters.length,
+}));

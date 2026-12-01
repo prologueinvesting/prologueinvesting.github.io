@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131317">
+  <meta name="description" content="Read novels and stories in progress. Help independent writers hire an editor and prepare their work for publication.">
+  <title>Prologue | Read and support independent writers</title>
+  <link rel="icon" href="./assets/bookmark.svg?v=4" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/fonts/type.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./edition.css?v=7">
+  <script defer src="./works.js?v=7"></script>
+  <script defer src="./config.js"></script>
+  <script defer src="./vendor/supabase/supabase-2.119.2.js"></script>
+  <script defer src="./backend.js?v=6"></script>
+  <script defer src="./funding.js?v=7"></script>
+  <script defer src="./editorial.js?v=7"></script>
+  <script defer src="./desks.js?v=6"></script>
+  <script defer src="./app.js?v=7"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-mark" viewBox="0 0 40 34">
+      <path d="M20 10C15 6.8 9 4.8 4 5.6v20.7c5.2-.7 10.9 1.1 16 4.2 5.1-3.1 10.8-4.9 16-4.2V5.6C31 4.8 25 6.8 20 10Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M20 10v20M7.9 2.5c4.2.2 8 1.6 12.1 4.3 4.1-2.7 7.9-4.1 12.1-4.3M8 10c2.8.2 5.7 1.2 8.1 2.6M8 14.1c2.8.2 5.7 1.2 8.1 2.6M23.9 12.6c2.5-1.4 5.3-2.4 8.1-2.6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4.5c0-.6.4-1 1-1h9c.6 0 1 .4 1 1v16l-5.5-4-5.5 4z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.4C9 4.6 5.4 4 2.8 4.8v13.7c2.9-.8 6-.1 9.2 1.5 3.2-1.6 6.3-2.3 9.2-1.5V4.8c-2.6-.8-6.2-.2-9.2 1.6ZM12 6.5v13"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 8h8m4 0h4M4 16h3m4 0h9"/><circle cx="14" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap masthead">
+      <a class="wordmark" href="#discover" aria-label="Prologue home"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"></use></svg>Prologue</a>
+      <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+        <a href="#browse" data-nav="browse">Browse</a>
+        <a href="#authors" data-nav="authors">Authors</a>
+        <a href="#how" data-nav="how">How it works</a>
+        <a href="#journal" data-nav="journal">Field notes</a>
+        <a class="mobile-member" href="#shelf" data-nav="shelf">My shelf</a>
+        <a class="mobile-member" href="#account" data-account-label data-nav="account">Sign in</a>
+      </nav>
+      <div class="member-links">
+        <a class="shelf-link" href="#shelf" data-nav="shelf" aria-label="My shelf"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg><span>My shelf</span></a>
+        <a id="account-link" class="header-account" href="#account" data-account-label data-nav="account">Sign in</a>
+        <a class="header-writers" href="#writers" data-nav="writers">For writers</a>
+      </div>
+      <button class="menu-button icon-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav" data-action="menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="opening" aria-labelledby="opening-title">
+      <div class="wrap opening-inner"><div class="opening-copy">
+        <h1 id="opening-title">Novels and stories<br>in progress.</h1>
+        <p>Read the opening chapters. A gift can help a writer hire an editor, revise the manuscript and publish the finished work.</p>
+        <a class="button primary" href="#browse">Browse novels and stories</a>
+      </div><div id="opening-excerpt"><noscript>
+        <figure class="opening-excerpt"><div><blockquote>The boy waited until Nell had let go the stern rope before he offered her his ticket. She had to steer with one knee to take it.</blockquote><figcaption>The Half-Past Ferry · Chapter 1<span class="excerpt-credit">Prologue · AI-written fiction</span></figcaption></div></figure>
+      </noscript></div></div>
+    </section>
+    <section class="home-works wrap" aria-labelledby="start-reading">
+      <div class="section-heading"><h2 id="start-reading">Start reading</h2><a class="text-link" href="#browse">Browse all</a></div>
+      <div id="home-works"></div>
+      <noscript><p>Turn on JavaScript to browse the works, read full chapters and use your shelf.</p></noscript>
+    </section>
+    <section class="home-program"><div class="wrap program-grid">
+      <div><h2>Writing a novel<br>or a story?</h2><p>Apply with your opening pages and an editing budget. Tell readers who you’d like to work with and how you hope to publish.</p><a class="button primary" href="#writers">The author program</a></div>
+      <dl class="program-list">
+        <div><dt>The submission</dt><dd>Opening pages, a short description and the cost of the edit you have in mind. A pen name is welcome.</dd></div>
+        <div><dt>The editorial read</dt><dd>A Prologue reviewer reads the pages. You receive their decision and any notes in your account.</dd></div>
+        <div><dt>The public page</dt><dd>Share chapters, set target dates and show readers how close you are to paying for the next step.</dd></div>
+      </dl>
+    </div></section>
+    <section class="home-notes wrap"><div class="section-heading"><h2>Field notes</h2><a class="text-link" href="#journal">All articles</a></div><div id="home-notes"></div></section>
+    <section class="home-questions"><div class="wrap questions-grid"><h2>Questions about giving</h2><div id="home-questions"></div></div></section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-grid">
+    <div><a class="wordmark" href="#discover">Prologue</a><p>Independent writing, supported by readers.</p></div>
+    <nav aria-label="Reading"><strong>Read</strong><a href="#browse">Novels and stories</a><a href="#authors">Authors</a><a href="#journal">Field notes</a><a href="#shelf">My shelf</a></nav>
+    <nav aria-label="Membership"><strong>Prologue</strong><a href="#how">How it works</a><a href="#writers">For writers</a><a href="#account">My account</a><a href="#support">Help &amp; contact</a></nav>
+    <nav aria-label="Policies"><strong>Policies</strong><a href="./legal.html#giving">Giving disclosures</a><a href="./legal.html#terms">Terms of use</a><a href="./legal.html#privacy">Privacy notice</a></nav>
+  </div><div class="wrap footer-fine"><span>Prologue · United States</span><span>Gifts to individual writers do not qualify for a US federal charitable deduction.</span></div></footer>
+  <div class="toast" id="notice" role="status" aria-live="polite"></div>
+  <dialog class="pledge-dialog" id="donation-dialog" aria-labelledby="donation-heading"></dialog>
+</body>
+</html>

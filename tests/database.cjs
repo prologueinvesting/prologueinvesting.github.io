@@ -13,7 +13,7 @@ async function testDatabase() {
   const manuscript = "40000000-0000-4000-8000-000000000004";
   const fields = {
     title: "North Window",
-    pen_name: "Ada Lane",
+    pen_name: "Proof Desk",
     genre: "Fiction",
     stage: "First chapters",
     purpose: "Writing time",
@@ -74,16 +74,32 @@ async function testDatabase() {
     for (const file of fs
       .readdirSync(dir)
       .filter((f) => f.endsWith(".sql"))
-      .sort())
+      .sort()) {
+      if (file === "20261130000300_fiction_catalog.sql") {
+        // Model a reader who already saved a title from an earlier catalog.
+        await run(
+          "insert into prologue_sample_titles(slug,title) values('retired-serial','Retired serial')",
+        );
+        await run("insert into prologue_saved_books(reader_id,book_slug) values($1,'retired-serial')", [
+          writer,
+        ]);
+      }
       await db.exec(fs.readFileSync(path.join(dir, file), "utf8"));
+    }
     await run("insert into prologue_reviewers values($1)", [editor]);
 
     await member(null);
-    assert.equal((await rows("select * from prologue_sample_titles")).length, 5);
+    assert.deepEqual(
+      (await rows("select slug from prologue_sample_titles order by slug")).map((r) => r.slug),
+      ["a-lemon-tree-for-ruth", "the-half-past-ferry"],
+    );
     assert.equal((await one("select mode from prologue_payment_settings")).mode, "off");
     await assert.rejects(run("select * from prologue_applications"));
     await member(writer);
-    await run("insert into prologue_saved_books(book_slug) values ('the-void-behind')");
+    assert.equal((await one("select book_slug from prologue_saved_books")).book_slug, "retired-serial");
+    await run("delete from prologue_saved_books where book_slug='retired-serial'");
+    await assert.rejects(run("insert into prologue_saved_books(book_slug) values ('retired-serial')"));
+    await run("insert into prologue_saved_books(book_slug) values ('a-lemon-tree-for-ruth')");
     await run("insert into prologue_saved_books(book_slug) values ('the-half-past-ferry')");
     await assert.rejects(run("insert into prologue_saved_books(book_slug) values ('salt-orchard')"));
     await assert.rejects(run("insert into prologue_saved_books(book_slug) values ('unpublished')"));
@@ -258,7 +274,7 @@ async function testDatabase() {
     await member(writer);
     await run("select prologue_save_application($1,0,$2,true,'2026-11-29')", [
       another,
-      { ...fields, title: "February", pen_name: "ADA LANE" },
+      { ...fields, title: "February", pen_name: "PROOF DESK" },
     ]);
     await member(editor);
     await run("select prologue_transition_application($1,1,'approved','')", [another]);

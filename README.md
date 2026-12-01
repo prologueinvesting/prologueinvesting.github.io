@@ -13,7 +13,7 @@ pnpm run check:public
 pnpm run preview
 ```
 
-Open [the local reading room](http://127.0.0.1:8396/). The browse page and chapter reader also work by opening `index.html` from disk. Account and donation features use HTTP or HTTPS. Writers’ published submissions appear first. The two original works under the Prologue byline have their chapters in `works.js`. Three other listings link to the writers’ own serials. Gifts are enabled for authors with published campaigns and connected payouts.
+Open [the local reading room](http://127.0.0.1:8396/). The browse page and chapter reader also work by opening `index.html` from disk. Account and donation features use HTTP or HTTPS. Writers’ published submissions appear first. The built-in catalog lists two fictional projects under the Prologue byline. Their AI-written chapters are in `works.js`, and the byline identifies that origin in the reading room. Gifts are enabled for authors with published campaigns and connected payouts.
 
 `pnpm run build` copies the public frontend to `dist/` using an explicit file list. Upload that directory to a static host. The browser does not need a bundler. Fonts and the Supabase JS client are self-hosted.
 
@@ -38,7 +38,7 @@ supabase functions deploy prologue-payments --project-ref tugngfjgkomvtvabrikj
 supabase functions deploy prologue-stripe-events --project-ref tugngfjgkomvtvabrikj
 ```
 
-The migrations are transactional. The payments migration starts payment mode at `off`. The serial works migration adds a novel or story designation, public chapters and bookmarks for linked ongoing fiction. Existing drafts and saved references are preserved. The funding timeline migration adds optional target dates, author-reported progress and a second, reviewed publication budget. Confirmed live gifts fill the first budget before counting toward the second. Proposed budgets on the two Prologue titles are unfunded and do not accept gifts. The public campaign query exposes only fields approved for publication. Account email, application history, processor account IDs and private receipt tokens stay out of the catalog.
+The migrations are transactional. The payments migration starts payment mode at `off`. The serial works migration adds a novel or story designation, public chapters and bookmarks. The latest catalog migration retires older built-in listings. Readers can remove old bookmarks, and author submissions keep their own records. The funding timeline migration adds optional target dates, author-reported progress and a second, reviewed publication budget. Confirmed live gifts fill the first budget before counting toward the second. Proposed budgets on the two Prologue titles are unfunded and do not accept gifts. The public campaign query exposes only fields approved for publication. Account email, application history, processor account IDs and private receipt tokens stay out of the catalog.
 
 In Supabase Authentication, enable email sign-in, set the Site URL and allow the exact frontend callback addresses you serve, including any path. For a local preview allow `http://127.0.0.1:8396/` and, if used, `http://127.0.0.1:8396/index.html`. Prologue sends a PKCE magic link. Open it in the same browser that requested it. Configure a sender and custom SMTP for public accounts. Supabase’s default sender only delivers to project team addresses. [Email authentication](https://supabase.com/docs/guides/auth/auth-email-passwordless) and [SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp).
 
@@ -66,7 +66,7 @@ For a refund, look up the receipt reference in the private dashboard and verify 
 
 ## Operator details
 
-The legal page is a US draft for the operator Prologue. Confirm the public support email, state-specific notices, privacy-request process and refund policy before accepting real gifts. Set the address in `config.js` to add email contact to the help desk. The current site provides signed-in private correspondence. Authors keep rights to the chapters they publish. The public reading links point to the writers’ original texts.
+The legal page is a US draft for the operator Prologue. Confirm the public support email, state-specific notices, privacy-request process and refund policy before accepting real gifts. Set the address in `config.js` to add email contact to the help desk. The current site provides signed-in private correspondence. Authors keep rights to the chapters they publish.
 
 ## Verification
 

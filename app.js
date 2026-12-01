@@ -79,8 +79,7 @@ function startPrologue() {
         mode: row.checkout_mode,
         feeBps: row.fee_bps,
       })),
-      ...prologueFiction.map((row) => ({ ...row, chapterCount: row.chapters.length })),
-      ...readingLinks,
+      ...prologueFiction,
     ];
   }
   const find = (id) => allWorks().find((b) => b.id === id);
@@ -112,15 +111,12 @@ function startPrologue() {
     return `<div class="book-cover cover-${esc(b.cover)}" aria-hidden="true"><span class="cover-title">${esc(b.title)}</span><span class="cover-credit">${esc(b.author)}</span></div>`;
   }
   function startLink(b, cls = "text-link") {
-    const href = b.site ? b.firstUrl : `#read/${b.id}/1`;
-    const label = b.site
-      ? b.form === "Story"
-        ? "Read the first story"
-        : "Read chapter one"
-      : b.chapters && b.form === "Novel"
-        ? "Read chapter one"
-        : "Read the opening";
-    return `<a class="${cls}" href="${href}"${b.site ? ` aria-label="${label} on ${esc(b.site)}"` : ""}>${label}</a>`;
+    const label = b.chapters && b.form === "Novel" ? "Read chapter one" : "Read the opening";
+    return `<a class="${cls}" href="#read/${b.id}/1">${label}</a>`;
+  }
+  function byline(b, cls = "byline") {
+    const credit = b.credit ? ` <span class="work-credit">· ${esc(b.credit)}</span>` : "";
+    return `<a class="${cls}" href="#author/${b.authorId}">${esc(b.author)}</a>${credit}`;
   }
   function bookmark(b, compact = false) {
     const key = b.id,
@@ -136,11 +132,10 @@ function startPrologue() {
   }
   function writeListing(b, compact = false, showCover = true) {
     const tag = compact ? "h3" : "h2";
-    const location = b.site ? esc(b.site) : chapterInfo(b);
     return `<article class="work-listing">${showCover ? cover(b) : ""}
       <div class="work-description"><p class="catalog-meta">${recordMeta(b)}</p><${tag}><a href="${path(b)}">${esc(b.title)}</a></${tag}>
-      <a class="byline" href="#author/${b.authorId}">${esc(b.author)}</a><p class="work-pitch">${esc(b.pitch)}</p>
-      <div class="work-reading">${startLink(b)}<span>${location}</span></div>${funding.summary(b)}</div>${bookmark(b, true)}</article>`;
+      ${byline(b)}<p class="work-pitch">${esc(b.pitch)}</p>
+      <div class="work-reading">${startLink(b)}<span>${chapterInfo(b)}</span></div>${funding.summary(b)}</div>${bookmark(b, true)}</article>`;
   }
   function crumb(rows) {
     return `<nav class="crumb" aria-label="Breadcrumb">${rows.map(([label, href]) => (href ? `<a href="${href}">${esc(label)}</a>` : `<span aria-current="page">${esc(label)}</span>`)).join('<span class="slash" aria-hidden="true">/</span>')}</nav>`;
@@ -155,7 +150,7 @@ function startPrologue() {
     if (first) {
       const text = (first.chapter || first.chapters[0].body).trim().split(/\n/)[0];
       const excerpt = text.length > 230 ? text.slice(0, 226).replace(/\s+\S*$/, "") + "…" : text;
-      slot.innerHTML = `<figure class="opening-excerpt">${cover(first)}<div><blockquote>${esc(excerpt)}</blockquote><figcaption><a class="text-link" href="#read/${first.id}/1">${esc(first.title)} · Chapter 1</a></figcaption></div></figure>`;
+      slot.innerHTML = `<figure class="opening-excerpt">${cover(first)}<div><blockquote>${esc(excerpt)}</blockquote><figcaption><a class="text-link" href="#read/${first.id}/1">${esc(first.title)} · Chapter 1</a><span class="excerpt-credit">${byline(first)}</span></figcaption></div></figure>`;
     } else {
       slot.replaceChildren();
     }
@@ -225,7 +220,7 @@ function startPrologue() {
     return item.promise;
   }
   async function loadChapters(b, key, retry = false) {
-    if (!b || b.site || b.chapters || b.chapterCount <= 1) return;
+    if (!b || b.chapters || b.chapterCount <= 1) return;
     const pending = [fetchReading(indexKey(b), () => cloud.chapters(b.id), retry)];
     if (uuid.test(key)) pending.push(fetchReading(b.id + "/" + key, () => cloud.chapter(b.id, key), retry));
     await Promise.all(pending);
@@ -244,7 +239,6 @@ function startPrologue() {
       ${!b.chapters && b.chapterCount > 1 && !result?.value ? readingStatus(result?.error) : ""}`;
   }
   function reader(b, key = "1") {
-    if (b.site) return linkedWork(b);
     const rows = chapterList(b),
       pos = rows.findIndex((c) => c.id === key),
       entry = rows[pos],
@@ -263,7 +257,7 @@ function startPrologue() {
       prev = rows[pos - 1];
     return `<div class="wrap inner-page reader-page">${chrome}
       <div class="reader-tools"><label class="select-control"><span class="sr-only">Choose a chapter</span><select id="chapter-choice" data-id="${b.id}">${rows.map((c, i) => `<option value="${c.id}" ${c.id === key ? "selected" : ""}>${i + 1}. ${esc(c.title)}</option>`).join("")}</select>${icon("down", "chevron")}</label><div class="type-controls" role="group" aria-label="Text size"><button data-action="type" data-step="-1" aria-label="Decrease text size" ${state.type === 0 ? "disabled" : ""}>A−</button><button data-action="type" data-step="1" aria-label="Increase text size" ${state.type === 2 ? "disabled" : ""}>A+</button></div></div>
-      <article class="reading-copy" data-size="${state.type}"><header><p class="catalog-meta">${esc(b.title)} · Chapter ${pos + 1}</p><h1>${esc(entry.title)}</h1><a class="byline" href="#author/${b.authorId}">${esc(b.author)}</a></header>
+      <article class="reading-copy" data-size="${state.type}"><header><p class="catalog-meta">${esc(b.title)} · Chapter ${pos + 1}</p><h1>${esc(entry.title)}</h1>${byline(b)}</header>
       <div class="reading-text">${body
         .split(/\n\s*\n/)
         .filter(Boolean)
@@ -283,7 +277,7 @@ function startPrologue() {
       : "<p>The writer has not posted an update yet.</p>";
   }
   async function loadUpdates(b) {
-    if (!b || b.site) return;
+    if (!b || b.chapters) return;
     const tick = ++updateToken;
     try {
       updateCache.set(b.id, await cloud.updates(b.id));
@@ -303,21 +297,11 @@ function startPrologue() {
       <p>The writer receives confirmed gifts even if the campaign falls short of its goal. Prologue takes 5% of each gift. Stripe processing also comes out of the author’s share.</p><a class="text-link" href="./legal.html#fees">Fees and payouts</a>`;
   }
   function workPage(b, sections) {
-    return `<div class="wrap inner-page book-page">${crumb([["Browse", "#browse"], [b.title]])}<section class="book-intro"><div><p class="catalog-meta">${recordMeta(b)}</p><h1>${esc(b.title)}</h1><a class="author-line" href="#author/${b.authorId}">${esc(b.author)}</a><p class="book-deck">${esc(b.pitch)}</p><div class="actions">${startLink(b, "button primary")}${bookmark(b)}</div>
-    <p class="reading-host">${b.site ? "Read on " + esc(b.site) : chapterInfo(b)}</p></div>${cover(b)}</section>
+    return `<div class="wrap inner-page book-page">${crumb([["Browse", "#browse"], [b.title]])}<section class="book-intro"><div><p class="catalog-meta">${recordMeta(b)}</p><h1>${esc(b.title)}</h1>${byline(b, "author-line")}<p class="book-deck">${esc(b.pitch)}</p><div class="actions">${startLink(b, "button primary")}${bookmark(b)}</div>
+    <p class="reading-host">${chapterInfo(b)}</p></div>${cover(b)}</section>
     <div class="work-body">${funding.timeline(b)}${funding.panel(b)}<div class="work-sections">${sections}</div></div></div>`;
   }
-  function linkedWork(b) {
-    const story = b.form === "Story",
-      index = story ? "All stories" : "All chapters";
-    return workPage(
-      b,
-      `<div class="linked-chapters"><h2>${story ? "Stories" : "Chapters"}</h2>
-      <div class="chapter-list"><a href="${b.firstUrl}"><span>${esc(b.firstTitle)}</span><span class="chapter-meta">${b.firstLabel}</span></a><a href="${b.indexUrl}">${index}<span class="chapter-meta">Writer’s index</span></a></div><p class="work-footnote"><a class="text-link" href="${b.authorUrl}">Visit the writer’s site</a></p></div>`,
-    );
-  }
   function book(b, tab = "chapters") {
-    if (b.site) return linkedWork(b);
     if (b.chapters) {
       const other = prologueFiction.filter((w) => w.id !== b.id);
       return workPage(
@@ -368,7 +352,7 @@ function startPrologue() {
   }
   function author(b) {
     const works = allWorks().filter((item) => item.authorId === b.authorId);
-    return `<div class="wrap inner-page">${crumb([["Authors", "#authors"], [b.author]])}<header class="author-heading"><h1>${esc(b.author)}</h1><div>${b.bio ? `<p>${esc(b.bio)}</p>` : ""}${b.authorUrl ? `<a class="text-link" href="${b.authorUrl}">Writer’s website</a>` : ""}</div></header><section><div class="section-heading"><h2>Novels and stories</h2></div><div class="work-list">${works.map((w) => writeListing(w, true)).join("")}</div></section></div>`;
+    return `<div class="wrap inner-page">${crumb([["Authors", "#authors"], [b.author]])}<header class="author-heading"><h1>${esc(b.author)}</h1>${b.bio ? `<p>${esc(b.bio)}</p>` : ""}</header><section><div class="section-heading"><h2>Novels and stories</h2></div><div class="work-list">${works.map((w) => writeListing(w, true)).join("")}</div></section></div>`;
   }
   function shelf() {
     const keys = saved();
@@ -413,7 +397,7 @@ function startPrologue() {
     } else if (["work", "read", "author"].includes(p) && b) {
       main.innerHTML = p === "work" ? book(b, tab) : p === "read" ? reader(b, tab) : author(b);
       title = p === "author" ? b.author : b.title;
-      if (p === "read" && !b.site) {
+      if (p === "read") {
         const chapter = chapterList(b).find((row) => row.id === (tab || "1"));
         if (chapter) title = chapter.title + " | " + b.title;
       }
@@ -509,7 +493,7 @@ function startPrologue() {
   function loadRouteContent(parts) {
     const [page, id, tab] = parts,
       b = find(id);
-    if (!b || b.site || b.chapters) return;
+    if (!b || b.chapters) return;
     if (page === "work" && tab === "updates") void loadUpdates(b);
     else if (page === "read" || (page === "work" && (!tab || ["overview", "chapters"].includes(tab))))
       void loadChapters(b, page === "read" ? tab : null);
@@ -561,7 +545,7 @@ function startPrologue() {
     }
   }
   function openDonation(b) {
-    if (!b || b.site || !["test", "live"].includes(b.mode)) return;
+    if (!b || b.chapters || !["test", "live"].includes(b.mode)) return;
     currentGift = { b, attempt: null, attemptAmount: null };
     const test = b.mode === "test";
     dialog.innerHTML = `<form id="donation-form"><div class="dialog-top"><p>${test ? "Stripe test checkout" : "One-time gift"}</p><button type="button" class="icon-button" data-action="close-dialog" aria-label="Close donation form">${icon("close")}</button></div>

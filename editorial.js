@@ -152,7 +152,7 @@ function prologueEditorial({ icon, ledger }) {
   function how() {
     return `<div class="wrap inner-page"><header class="page-heading"><h1>Giving to a writer</h1><p>Read the opening and see what an editor would cost. Your gift goes to the writer, who hires the editor and decides how to publish.</p></header>
       <div class="info-columns"><div class="process-list">
-        <article><h2>Start with the manuscript</h2><p>Each work published on Prologue has a chapter list, a description and the stage of the draft. Read the opening for free and save the work to your shelf. Some writers publish on their own sites. Their reading links take you there.</p></article>
+        <article><h2>Start with the manuscript</h2><p>Read the opening for free. Each novel or story has a chapter list and a timeline showing where the draft stands. Save the work to your shelf to find its chapters again.</p></article>
         <article><h2>Look at the funding plan</h2><p>The work page names the next goal and shows the amount raised and still needed. A writer can budget for an editor first and set a second goal for publishing costs. Their timeline shows the stage of the manuscript and any target dates.</p></article>
         <article><h2>Make a gift</h2><p>On an open campaign, choose an amount and review the fee. Stripe handles checkout and credits the gift to the writer’s connected account. Keep the receipt for your records.</p></article>
       </div><aside class="fee-panel"><h2>On a $50 gift</h2>${ledger(

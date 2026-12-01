@@ -34,7 +34,6 @@ function prologueFunding({ esc, money }) {
   }
 
   function phase(work) {
-    if (work.site) return null;
     return work.timelineStage || (work.mode === "live" || work.raisedCents > 0 ? "fundraising" : "writing");
   }
 
@@ -59,8 +58,6 @@ function prologueFunding({ esc, money }) {
   }
 
   function timeframe(work, stage) {
-    if (work.site)
-      return "The writer publishes this serial independently. Funding dates are unlisted here.";
     if (work.chapters)
       return work.fundingTarget || work.publicationMonth
         ? "These are Prologue’s proposed dates for this draft."
@@ -107,7 +104,7 @@ function prologueFunding({ esc, money }) {
         ? "Next funding goal"
         : "Funding goal met";
     const action = work.chapters
-      ? "<p>Gifts have not opened for this work.</p>"
+      ? "<p>This work is free to read and accepts no gifts.</p>"
       : ["live", "test"].includes(work.mode)
         ? `<button class="button primary" data-action="donate" data-id="${esc(work.id)}">${work.mode === "test" ? "Open test checkout" : "Give to " + esc(work.author)}</button>`
         : "<p>Gifts are currently closed.</p>";
