@@ -1,0 +1,33 @@
+@font-face {
+  font-family: "TeX Gyre Bonum";
+  src: url("./assets/bonum/texgyrebonum-regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "TeX Gyre Bonum";
+  src: url("./assets/bonum/texgyrebonum-italic.otf") format("opentype");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "TeX Gyre Bonum";
+  src: url("./assets/bonum/texgyrebonum-bold.otf") format("opentype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "TeX Gyre Bonum";
+  src: url("./assets/bonum/texgyrebonum-bolditalic.otf") format("opentype");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --prologue-type: "TeX Gyre Bonum", serif;
+  font-family: var(--prologue-type);
+}
+button, input, select, textarea { font-family: inherit; }

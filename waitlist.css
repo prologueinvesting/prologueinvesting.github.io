@@ -1,0 +1,93 @@
+:root {
+  color-scheme: light;
+  --burgundy: #53152b;
+  --dark-burgundy: #3c0d1d;
+  --ink: #391922;
+  --secondary: #614c53;
+  --white: #fff;
+  --rule: #d7c9cd;
+  font-family: var(--prologue-type);
+  color: var(--ink);
+  background: var(--white);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-size: 1rem; line-height: 1.55; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--prologue-type); font-weight: 400; }
+a { color: inherit; }
+button, input { font: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+::selection { color: var(--white); background: var(--burgundy); }
+.opening ::selection, .masthead ::selection { color: var(--burgundy); background: var(--white); }
+.signup ::selection { color: var(--white); background: var(--burgundy); }
+.page-width { width: min(79rem, calc(100% - clamp(2.5rem, 11vw, 11rem))); margin-inline: auto; }
+.skip-link { position: absolute; top: .55rem; left: .7rem; padding: .65rem 1rem; background: var(--white); color: var(--burgundy); transform: translateY(-160%); z-index: 1; }
+.skip-link:focus { transform: none; }
+main:focus { outline: none; }
+
+.masthead, .opening { color: var(--white); background: var(--burgundy); }
+.masthead-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 5.15rem; border-bottom: 1px solid #935f71; }
+.wordmark { display: inline-flex; align-items: center; gap: .55rem; font: 400 2.05rem/1 var(--prologue-type); letter-spacing: -.028em; text-decoration: none; }
+.wordmark svg { width: 1.9rem; height: 1.65rem; }
+.nav-link { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .94rem; text-decoration-thickness: 1px; text-underline-offset: .24em; }
+.nav-link:hover { text-decoration-thickness: 2px; }
+.opening-inner { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(20.5rem,.87fr); align-items: center; gap: clamp(2.5rem,6.5vw,7.5rem); padding-block: clamp(3.2rem,6vw,6.3rem); }
+.introduction { padding-bottom: .4rem; }
+.introduction h1 { font-size: clamp(3.85rem,6.65vw,6.95rem); line-height: .99; letter-spacing: -.044em; }
+.introduction h1 em { display: block; font-weight: inherit; }
+.introduction p { max-width: 33.5rem; margin-top: clamp(1.5rem,2.6vw,2.65rem); font-size: clamp(1.03rem,1.42vw,1.27rem); line-height: 1.55; color: #f5eaf0; }
+.signup { padding: clamp(1.65rem,3vw,2.8rem); color: var(--ink); background: var(--white); }
+.signup h2 { color: var(--burgundy); font-size: clamp(2.3rem,3.2vw,3.25rem); line-height: 1.05; letter-spacing: -.028em; }
+.signup > p, #signup-confirmation p { margin-top: .6rem; color: var(--secondary); }
+.signup form { margin-top: 1.5rem; }
+.signup fieldset { display: grid; margin: 0; padding: 0; border: 0; min-width: 0; }
+.signup label { margin-bottom: .35rem; font-size: .93rem; font-weight: 550; }
+.signup input { width: 100%; min-width: 0; min-height: 2.9rem; padding: .5rem .72rem; border: 1px solid #ac989f; border-radius: 0; color: var(--ink); background: var(--white); }
+.signup input + label { margin-top: .82rem; }
+.signup input:focus-visible { border-color: var(--burgundy); outline: 2px solid var(--burgundy); outline-offset: 1px; }
+.signup button { margin-top: 1.28rem; padding: .72rem 1rem; min-height: 3rem; border: 1px solid var(--burgundy); border-radius: 0; background: var(--burgundy); color: var(--white); font-weight: 600; cursor: pointer; }
+.signup button:hover:enabled { background: var(--dark-burgundy); }
+.signup button:focus-visible { outline-color: var(--burgundy); }
+.signup button:disabled { cursor: wait; }
+.form-status:not(:empty), noscript .form-status { margin-top: .8rem; color: var(--burgundy); font-size: .95rem; }
+#signup-confirmation { border-top: 1px solid var(--rule); padding-top: .5rem; margin-top: 1.35rem; }
+.signup h2:focus { outline: none; }
+
+.how { padding-block: clamp(2.6rem,4.2vw,4.8rem); scroll-margin-top: 1rem; }
+.how h2 { font-size: clamp(2.65rem,4.1vw,4.2rem); line-height: 1.02; letter-spacing: -.032em; color: var(--burgundy); }
+.chapters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(1.6rem,3.5vw,4.5rem); margin-top: 1.85rem; }
+.chapters article { border-top: 1px solid var(--rule); padding-top: 1.07rem; }
+.chapters h3 { font-size: clamp(1.65rem,2.4vw,2.45rem); line-height: 1.13; letter-spacing: -.02em; color: var(--burgundy); }
+.chapters p { margin-top: .52rem; color: var(--secondary); max-width: 36ch; }
+.footer { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 1.25rem 1.85rem; border-top: 1px solid var(--rule); color: var(--burgundy); }
+.footer-name { font: 400 1.52rem/1.2 var(--prologue-type); letter-spacing: -.02em; }
+.footer details { max-width: 31rem; color: var(--secondary); font-size: .92rem; }
+.footer summary { cursor: pointer; width: fit-content; margin-left: auto; text-decoration: underline; text-underline-offset: .22em; }
+.footer details p { margin-top: .6rem; }
+
+@media (max-width: 54rem) {
+  .opening-inner { grid-template-columns: minmax(0,1fr) minmax(17.8rem,.85fr); gap: 2rem; }
+  .introduction h1 { font-size: clamp(3.25rem,6.6vw,4.4rem); }
+  .chapters { gap: 1.5rem; }
+}
+@media (max-width: 47rem) {
+  .page-width { width: calc(100% - 2.5rem); }
+  .masthead-inner { min-height: 4.2rem; }
+  .wordmark { font-size: 1.85rem; }
+  .wordmark svg { width: 1.7rem; }
+  .opening-inner { grid-template-columns: minmax(0,1fr); padding-block: 2.65rem 1.55rem; gap: 1.85rem; }
+  .introduction { padding: 0; }
+  .introduction h1 { font-size: clamp(3rem,10.7vw,5.2rem); }
+  .introduction p { margin-top: 1.25rem; max-width: 36rem; }
+  .signup { padding: clamp(1.35rem,5vw,2rem); }
+  .signup form { margin-top: 1.15rem; }
+  .chapters { grid-template-columns: 1fr; gap: 1.3rem; margin-top: 1.45rem; }
+  .chapters p { max-width: 45ch; }
+  .footer { align-items: flex-start; }
+  .footer details[open] { max-width: 65%; }
+}
+@media (max-width: 22rem) {
+  .page-width { width: calc(100% - 1.8rem); }
+  .introduction h1 { font-size: 2.9rem; }
+}

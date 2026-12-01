@@ -10,9 +10,9 @@
   --accent-hover: #4c6c66;
   --link: #c2d6cb;
   --focus: #aec9be;
-  --sans: "DM Sans", "Helvetica Neue", Arial, sans-serif;
-  --serif: Baskerville, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --reading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: var(--prologue-type);
+  --serif: var(--prologue-type);
+  --reading: var(--prologue-type);
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; color: var(--ink); background: var(--base); font: 400 1rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; }

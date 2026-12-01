@@ -1,0 +1,9 @@
+TeX Gyre Bonum 2.004
+
+The four unmodified OpenType files in this directory are the Bonum release
+distributed by the GUST e-foundry. The GUST Font License and the LaTeX
+Project Public License 1.3c accompany the fonts.
+
+Project: https://www.gust.org.pl/projects/e-foundry/tex-gyre/bonum
+Original OpenType distribution: https://www.gust.org.pl/projects/e-foundry/tex-gyre/bonum/qbk2.004otf.zip
+Full TeX Gyre sources and documentation: https://ctan.org/tex-archive/fonts/tex-gyre

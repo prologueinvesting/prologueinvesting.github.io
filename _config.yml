@@ -1,5 +1,6 @@
-# Branch-based GitHub Pages only serves the reading room.
+# GitHub Pages publishes the waitlist while the reading room is closed.
 exclude:
+  - _reading-room
   - README.md
   - supabase
   - scripts
@@ -8,4 +9,14 @@ exclude:
   - dist
   - package.json
   - pnpm-lock.yaml
+  - vendor
   - assets/art
+  - assets/fonts
+  - app.js
+  - backend.js
+  - desks.js
+  - editorial.js
+  - funding.js
+  - works.js
+  - styles.css
+  - edition.css

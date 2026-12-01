@@ -8,7 +8,8 @@
   <meta name="description" content="Join the Prologue waitlist. Read novels and stories in progress and help their writers pay for editing and publication.">
   <title>Join the waitlist | Prologue</title>
   <link rel="icon" type="image/svg+xml" href="./assets/bookmark.svg?v=8">
-  <link rel="stylesheet" href="./assets/fonts/type.css?v=4">
+  <link rel="preload" href="./assets/bonum/texgyrebonum-regular.otf" as="font" type="font/otf" crossorigin>
+  <link rel="stylesheet" href="./typography.css?v=2">
   <link rel="stylesheet" href="./waitlist.css?v=1">
   <script defer src="./config.js"></script>
   <script defer src="./waitlist.js?v=1"></script>
@@ -38,7 +39,7 @@
         <section class="signup" id="waitlist" aria-labelledby="signup-title">
           <h2 id="signup-title">Join the waitlist</h2>
           <p id="signup-intro">We’ll email you when Prologue opens.</p>
-          <form id="waitlist-form" method="post">
+          <form id="waitlist-form" method="post" aria-labelledby="signup-title">
             <fieldset id="signup-fields" disabled>
               <label for="signup-name">Name</label>
               <input type="text" id="signup-name" name="name" autocomplete="name" maxlength="120" required>

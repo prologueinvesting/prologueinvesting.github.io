@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "preview": "node scripts/build.mjs && python3 -m http.server 8396 --bind 127.0.0.1 --directory dist",
+    "preview": "node scripts/preview-waitlist.mjs",
     "test": "node tests/database.cjs && node --test tests/funding.test.mjs tests/payments.test.mjs",
     "check:public": "node scripts/check-public.mjs"
   },
