@@ -1,10 +1,16 @@
 # Prologue
 
-A place to read and support novels and short stories as they are written. Readers can read a chapter, bookmark a manuscript and help a writer hire an editor and prepare the finished work for publication. Prologue receives 5% of each completed gift. An author publishes their own campaign after editorial approval.
+Prologue is opening a reading room for novels and short stories in progress. The public site currently accepts waitlist signups.
+
+## The waitlist
+
+The page asks for a name and email address. The Supabase function `prologue_join_waitlist` confirms a signup after it is stored. Each email address appears once, including when someone changes its capitalization or submits again. Browser clients can submit a signup. Only the operator can read the list.
+
+For the hosted site, run the standalone [waitlist migration](supabase/migrations/20261130000400_waitlist.sql) in the project's [Supabase SQL Editor](https://supabase.com/dashboard/project/tugngfjgkomvtvabrikj/sql/new). The public project URL and publishable key are already in `config.js`. The dashboard's Table Editor lists signups in `public.prologue_waitlist`. The form collects the list for the launch announcement.
 
 ## Local preview
 
-Run the following from this directory with Node 22 or newer, pnpm and Python 3.
+Run these commands from this directory with Node 22 or newer and pnpm.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -13,9 +19,15 @@ pnpm run check:public
 pnpm run preview
 ```
 
-Open [the local reading room](http://127.0.0.1:8396/). The browse page and chapter reader also work by opening `index.html` from disk. Account and donation features use HTTP or HTTPS. Writers’ published submissions appear first. The built-in catalog lists two fictional projects under the Prologue byline. Their AI-written chapters are in `works.js`, and the byline identifies that origin in the reading room. Gifts are enabled for authors with published campaigns and connected payouts.
+Open the [local waitlist](http://127.0.0.1:8398/). The preview runs the same signup function against local PostgreSQL via PGlite. It saves local entries across restarts in `../.prologue-local/waitlist`, outside the public repository. Set `PROLOGUE_WAITLIST_DATA_DIR` to choose another private directory and `PROLOGUE_PREVIEW_PORT` to change the port. Serving the built files from an ordinary static host uses the Supabase project in `config.js`.
 
-`pnpm run build` copies the public frontend to `dist/` using an explicit file list. Upload that directory to a static host. The browser does not need a bundler. Fonts and the Supabase JS client are self-hosted.
+`pnpm run build` writes the waitlist and its assets to `dist/`. Branch-based GitHub Pages uses the exclusions in `_config.yml`. Previous reading links lead to the waitlist, and the previous legal URL leads to the waitlist privacy notice.
+
+The site self-hosts TeX Gyre Bonum under the GUST Font License. Its four OpenType faces, licenses and source information are in [assets/bonum](assets/bonum/). [Font project](https://www.gust.org.pl/projects/e-foundry/tex-gyre/bonum).
+
+## Reading-room source
+
+The reading room's entry pages are preserved in `_reading-room/`. Their paths are relative to the site root for reopening later. The reading-room scripts, styles and Supabase migrations stay in the checkout. The two built-in stories credit Prologue and identify their AI origin. Author-published campaigns use a connected Stripe account.
 
 ## Public repository
 
@@ -23,9 +35,9 @@ Open [the local reading room](http://127.0.0.1:8396/). The browse page and chapt
 
 Keep actual Stripe keys, webhook signing secrets, Supabase personal access tokens, service-role keys, database passwords and SMTP credentials in their respective dashboards or your OS credential store. Local secret files belong outside this project. The ignore file covers nested environment files, CLI state, common key files and generated build output. The static build includes only its listed public files. The GitHub Pages branch configuration excludes development and backend directories. Run `pnpm run check:public` before committing to scan Git-visible files for recognizable private keys and accidentally tracked ignored files.
 
-GitHub Pages can host the reading room from the public repository. Use a production host that permits a fee-earning donation platform for real checkouts. Keep the repository public if desired. [GitHub Pages usage limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+GitHub Pages can host the waitlist from the public repository. Use a production host that permits a fee-earning donation platform for real checkouts. Keep the repository public if desired. [GitHub Pages usage limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
-## Connect the hosted database
+## Full reading-room setup
 
 The project reference is `tugngfjgkomvtvabrikj`. Use the Supabase CLI under an account that manages that project. The browser key cannot install migrations or deploy functions.
 
@@ -38,7 +50,7 @@ supabase functions deploy prologue-payments --project-ref tugngfjgkomvtvabrikj
 supabase functions deploy prologue-stripe-events --project-ref tugngfjgkomvtvabrikj
 ```
 
-The migrations are transactional. The payments migration starts payment mode at `off`. The serial works migration adds a novel or story designation, public chapters and bookmarks. The latest catalog migration retires older built-in listings. Readers can remove old bookmarks, and author submissions keep their own records. The funding timeline migration adds optional target dates, author-reported progress and a second, reviewed publication budget. Confirmed live gifts fill the first budget before counting toward the second. Proposed budgets on the two Prologue titles are unfunded and do not accept gifts. The public campaign query exposes only fields approved for publication. Account email, application history, processor account IDs and private receipt tokens stay out of the catalog.
+The migrations are transactional. The payments migration starts payment mode at `off`. The serial works migration adds a novel or story designation, public chapters and bookmarks. The fiction catalog migration retires older built-in listings. Readers can remove old bookmarks, and author submissions keep their own records. The funding timeline migration adds optional target dates, author-reported progress and a second, reviewed publication budget. Confirmed live gifts fill the first budget before counting toward the second. Proposed budgets on the two Prologue titles are unfunded and do not accept gifts. The public campaign query exposes only fields approved for publication. Account email, application history, processor account IDs and private receipt tokens stay out of the catalog.
 
 In Supabase Authentication, enable email sign-in, set the Site URL and allow the exact frontend callback addresses you serve, including any path. For a local preview allow `http://127.0.0.1:8396/` and, if used, `http://127.0.0.1:8396/index.html`. Prologue sends a PKCE magic link. Open it in the same browser that requested it. Configure a sender and custom SMTP for public accounts. Supabase’s default sender only delivers to project team addresses. [Email authentication](https://supabase.com/docs/guides/auth/auth-email-passwordless) and [SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp).
 

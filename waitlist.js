@@ -24,7 +24,8 @@
   }
   if (prologueConfig.localPreview) {
     intro.textContent = "Signups in this preview stay on this computer.";
-    privacy.querySelector("p").textContent = "This local preview stores signups on this computer. The public waitlist uses a private Supabase database.";
+    privacy.querySelector("p").textContent =
+      "This local preview stores signups on this computer. The public waitlist uses a private Supabase database.";
     confirmation.querySelector("p").textContent = "Your name and email were saved to the local waitlist.";
   }
 
@@ -39,7 +40,9 @@
     name.value = name.value.trim();
     email.value = email.value.trim();
     name.setCustomValidity(name.value ? "" : "Enter your name.");
-    email.setCustomValidity(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value) ? "" : "Enter a complete email address.");
+    email.setCustomValidity(
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value) ? "" : "Enter a complete email address.",
+    );
     if (!form.reportValidity()) return;
 
     const payload = { p_name: name.value, p_email: email.value };
@@ -65,6 +68,7 @@
       intro.hidden = true;
       confirmation.hidden = false;
       title.textContent = "You’re on the list.";
+      title.setAttribute("aria-describedby", "signup-confirmation");
       title.tabIndex = -1;
       title.focus({ preventScroll: true });
     } catch {
