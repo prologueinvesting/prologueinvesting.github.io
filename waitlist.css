@@ -29,7 +29,7 @@ main:focus { outline: none; }
 .masthead, .opening { color: var(--white); background: var(--burgundy); }
 .masthead-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 5.15rem; border-bottom: 1px solid #935f71; }
 .wordmark { display: inline-flex; align-items: center; gap: .55rem; font: 400 2.05rem/1 var(--prologue-type); letter-spacing: -.028em; text-decoration: none; }
-.wordmark svg { width: 1.9rem; height: 1.65rem; }
+.wordmark svg { flex: none; width: 2.85rem; height: 2.475rem; }
 .nav-link { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .94rem; text-decoration-thickness: 1px; text-underline-offset: .24em; }
 .nav-link:hover { text-decoration-thickness: 2px; }
 .opening-inner { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(20.5rem,.87fr); align-items: center; gap: clamp(2.5rem,6.5vw,7.5rem); padding-block: clamp(3.2rem,6vw,6.3rem); }
@@ -78,7 +78,7 @@ main:focus { outline: none; }
   .page-width { width: calc(100% - 2.5rem); }
   .masthead-inner { min-height: 4.2rem; }
   .wordmark { font-size: 1.85rem; }
-  .wordmark svg { width: 1.7rem; }
+  .wordmark svg { width: 2.55rem; }
   .opening-inner { grid-template-columns: minmax(0,1fr); padding-block: 2.65rem 1.55rem; gap: 1.85rem; }
   .introduction { padding: 0; }
   .introduction h1 { font-size: clamp(3rem,10.7vw,5.2rem); }
@@ -116,8 +116,8 @@ body:has(#welcome:not([hidden])) { overflow: hidden; }
   position: absolute;
   left: 50%;
   bottom: calc(100% + clamp(.7rem, 1vw, .95rem));
-  width: 2.25rem;
-  height: clamp(1.75rem, 3vw, 2.25rem);
+  width: 6.75rem;
+  height: clamp(5.25rem, 9vw, 6.75rem);
   transform: translateX(-50%);
 }
 #welcome-line { display: block; }
