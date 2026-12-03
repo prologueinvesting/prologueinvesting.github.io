@@ -1,5 +1,47 @@
 "use strict";
 
+(async () => {
+  const overlay = document.getElementById("welcome");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  if (!overlay || motion.matches || location.hash) return;
+  const line = document.getElementById("welcome-line");
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  function finish() {
+    overlay.hidden = true;
+    window.removeEventListener("keydown", finish);
+    window.removeEventListener("pagehide", finish);
+    motion.removeEventListener("change", finish);
+  }
+  async function type(text) {
+    for (const letter of text) {
+      if (overlay.hidden) return;
+      line.textContent += letter;
+      if (letter !== " " && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(8);
+      await wait(letter === " " ? 135 : 58 + Math.random() * 64);
+    }
+  }
+  overlay.hidden = false;
+  window.addEventListener("keydown", finish);
+  window.addEventListener("pagehide", finish);
+  motion.addEventListener("change", finish);
+  try {
+    await wait(700);
+    await type("Welcome to the second Renaissance.");
+    await wait(1400);
+    while (!overlay.hidden && line.textContent.length > "Welcome to".length) {
+      line.textContent = line.textContent.slice(0, -1);
+      await wait(32);
+    }
+    await wait(240);
+    await type(" Prologue.");
+    await wait(750);
+    overlay.classList.add("leaving");
+    await wait(550);
+  } finally {
+    finish();
+  }
+})();
+
 (() => {
   const privacy = document.getElementById("privacy");
   function openPrivacy() {
