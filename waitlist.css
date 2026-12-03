@@ -111,6 +111,16 @@ main:focus { outline: none; }
   transition: opacity 550ms ease;
 }
 body:has(#welcome:not([hidden])) { overflow: hidden; }
+.welcome-message { position: relative; max-width: 100%; }
+.welcome-mark {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + clamp(.7rem, 1vw, .95rem));
+  width: 2.25rem;
+  height: clamp(1.75rem, 3vw, 2.25rem);
+  transform: translateX(-50%);
+}
+#welcome-line { display: block; }
 #welcome-line::after {
   content: "";
   display: inline-block;

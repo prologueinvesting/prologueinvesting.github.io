@@ -16,7 +16,7 @@
     for (const letter of text) {
       if (overlay.hidden) return;
       line.textContent += letter;
-      if (letter !== " " && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(8);
+      if (letter !== " " && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(45);
       await wait(letter === " " ? 135 : 58 + Math.random() * 64);
     }
   }
